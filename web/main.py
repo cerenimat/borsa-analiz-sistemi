@@ -199,4 +199,76 @@ def icerikleri_getir(
         "icerikler": [dict(satir) for satir in sonuclar]
     }
 
+@app.get("/duygu-dagilimi/{sembol}")
+def duygu_dagilimi(
+    sembol: str,
+    baslangic: date | None = None,
+    bitis: date | None = None
+):
+    if baslangic and bitis and baslangic > bitis:
+        raise HTTPException(
+            status_code=400,
+            detail="Başlangıç tarihi bitiş tarihinden büyük olamaz."
+        )
+
+    sorgu = """
+        SELECT
+            CASE
+                WHEN c.type IN ('news', 'kap') THEN 'haber'
+                WHEN c.type = 'comment' THEN 'yorum'
+            END AS tur,
+            s.label,
+            COUNT(DISTINCT c.id) AS adet
+        FROM contents c
+        JOIN content_symbols cs ON cs.content_id = c.id
+        JOIN sentiments s ON s.content_id = c.id
+        WHERE cs.symbol = ?
+          AND s.model = ?
+          AND c.purpose = 'analysis'
+          AND c.type IN ('news', 'kap', 'comment')
+    """
+
+    parametreler = [sembol.upper(), "BERTurk"]
+
+    if baslangic:
+        sorgu += " AND c.trading_date >= ?"
+        parametreler.append(baslangic.isoformat())
+
+    if bitis:
+        sorgu += " AND c.trading_date <= ?"
+        parametreler.append(bitis.isoformat())
+
+    sorgu += " GROUP BY tur, s.label"
+
+    with sqlite3.connect(
+        f"file:{VERITABANI.as_posix()}?mode=ro",
+        uri=True
+    ) as conn:
+        conn.row_factory = sqlite3.Row
+        sonuclar = conn.execute(
+            sorgu, parametreler
+        ).fetchall()
+
+    dagilim = {
+        "haber": {
+            "positive": 0,
+            "negative": 0,
+            "neutral": 0
+        },
+        "yorum": {
+            "positive": 0,
+            "negative": 0,
+            "neutral": 0
+        }
+    }
+
+    for satir in sonuclar:
+        dagilim[satir["tur"]][satir["label"]] = satir["adet"]
+
+    return {
+        "sembol": sembol.upper(),
+        "model": "BERTurk",
+        "dagilim": dagilim
+    }
+
 

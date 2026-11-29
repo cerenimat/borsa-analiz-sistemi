@@ -20,6 +20,9 @@ function App() {
   const [icerikler, setIcerikler] = useState([]);
   const [icerikYukleniyor, setIcerikYukleniyor] = useState(false);
   const [icerikHata, setIcerikHata] = useState('');
+  const [duyguDagilimi, setDuyguDagilimi] = useState(null);
+  const [dagilimYukleniyor, setDagilimYukleniyor] = useState(false);
+  const [dagilimHata, setDagilimHata] = useState('');
 
 
   useEffect(() => {
@@ -264,6 +267,61 @@ function App() {
 
   }, [seciliHisse, baslangicTarihi, bitisTarihi]);
 
+  useEffect(() => {
+    setDuyguDagilimi(null);
+    setDagilimHata('');
+
+    if (!seciliHisse) {
+      setDagilimYukleniyor(false);
+      return;
+    }
+
+    const controller = new AbortController();
+
+    const dagilimiGetir = async () => {
+      setDagilimYukleniyor(true);
+
+      try {
+        const parametreler = new URLSearchParams();
+
+        if (baslangicTarihi) {
+          parametreler.append('baslangic', baslangicTarihi);
+        }
+
+        if (bitisTarihi) {
+          parametreler.append('bitis', bitisTarihi);
+        }
+
+        const response = await fetch(
+          `/api/duygu-dagilimi/${seciliHisse}?${parametreler.toString()}`,
+          { signal: controller.signal }
+        );
+
+        if (!response.ok) {
+          throw new Error('Duygu dağılımı verileri alınamadı.');
+        }
+
+        const data = await response.json();
+
+        setDuyguDagilimi(data.dagilim);
+
+      } catch (error) {
+        if (error.name !== 'AbortError') {
+          setDagilimHata(error.message);
+        }
+      } finally {
+        if (!controller.signal.aborted) {
+          setDagilimYukleniyor(false);
+        }
+      }
+    };
+
+    dagilimiGetir();
+
+    return () => controller.abort();
+
+  }, [seciliHisse, baslangicTarihi, bitisTarihi]);
+
 
 
   return (
@@ -459,6 +517,114 @@ function App() {
                   }}
                 />
               )}
+          </div>
+
+          <div>
+            <h2>Duygu Dağılımı</h2>
+
+            {dagilimYukleniyor && (
+              <p>Duygu dağılımı yükleniyor...</p>
+            )}
+
+            {dagilimHata && (
+              <p style={{ color: 'red' }}>{dagilimHata}</p>
+            )}
+
+            {!dagilimYukleniyor && !dagilimHata && duyguDagilimi && (
+              <div
+                style={{
+                  display: 'flex',
+                  flexWrap: 'wrap',
+                  gap: '20px'
+                }}
+              >
+                {['haber', 'yorum'].map((tur) => {
+                  const veriler = duyguDagilimi[tur];
+
+                  const degerler = [
+                    veriler.positive,
+                    veriler.negative,
+                    veriler.neutral
+                  ];
+
+                  const toplam = degerler.reduce(
+                    (sum, deger) => sum + deger,
+                    0
+                  );
+
+                  const baslik =
+                    tur === 'haber'
+                      ? 'Haberler (KAP dahil)'
+                      : 'Yorumlar';
+
+                  return (
+                    <div
+                      key={tur}
+                      style={{
+                        flex: '1 1 300px',
+                        minWidth: 0
+                      }}
+                    >
+                      <h3>{baslik}</h3>
+
+                      <p>Toplam içerik: {toplam}</p>
+
+                      {toplam === 0 ? (
+                        <p>Bu tarih aralığında içerik bulunamadı.</p>
+                      ) : (
+                        <Plot
+                          data={[
+                            {
+                              type: 'pie',
+                              labels: [
+                                'Olumlu',
+                                'Olumsuz',
+                                'Nötr'
+                              ],
+                              values: degerler,
+                              hole: 0.5,
+                              marker: {
+                                colors: [
+                                  '#16a34a',
+                                  '#dc2626',
+                                  '#9ca3af'
+                                ]
+                              },
+                              textinfo: 'percent',
+                              hovertemplate:
+                                '%{label}: %{value} adet (%{percent})<extra></extra>',
+                              sort: false
+                            }
+                          ]}
+                          layout={{
+                            autosize: true,
+                            showlegend: true,
+                            legend: {
+                              orientation: 'h'
+                            },
+                            margin: {
+                              t: 20,
+                              b: 40,
+                              l: 20,
+                              r: 20
+                            }
+                          }}
+                          useResizeHandler={true}
+                          style={{
+                            width: '100%',
+                            height: '320px'
+                          }}
+                          config={{
+                            responsive: true,
+                            displaylogo: false
+                          }}
+                        />
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            )}
           </div>
 
           <div>
