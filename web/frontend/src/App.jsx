@@ -1,6 +1,7 @@
 
 import { useEffect, useState } from 'react'
 import Plot from 'react-plotly.js'
+import './App.css';
 
 function App() {
   const [hisseler, setHisseler] = useState([])
@@ -23,6 +24,7 @@ function App() {
   const [duyguDagilimi, setDuyguDagilimi] = useState(null);
   const [dagilimYukleniyor, setDagilimYukleniyor] = useState(false);
   const [dagilimHata, setDagilimHata] = useState('');
+  const [aktifSekme, setAktifSekme] = useState('genel');
 
 
   useEffect(() => {
@@ -335,6 +337,75 @@ function App() {
     };
   });
 
+  let finansalOzet = null;
+
+  if (fiyatlar.length > 0) {
+    const kapanisFiyatlari = fiyatlar.map(
+      (veri) => veri.close
+    );
+
+    const ilkFiyat = kapanisFiyatlari[0];
+
+    const sonFiyat =
+      kapanisFiyatlari[kapanisFiyatlari.length - 1];
+
+    const donemGetirisi =
+      kapanisFiyatlari.length > 1 && ilkFiyat > 0
+        ? ((sonFiyat - ilkFiyat) / ilkFiyat) * 100
+        : null;
+
+    const enYuksekFiyat = Math.max(...kapanisFiyatlari);
+
+    const enDusukFiyat = Math.min(...kapanisFiyatlari);
+
+    const ortalamaHacim =
+      fiyatlar.reduce(
+        (toplam, veri) => toplam + veri.volume,
+        0
+      ) / fiyatlar.length;
+
+    const gunlukGetiriler = [];
+
+    for (let i = 1; i < kapanisFiyatlari.length; i++) {
+      const oncekiFiyat = kapanisFiyatlari[i - 1];
+      const mevcutFiyat = kapanisFiyatlari[i];
+
+      if (oncekiFiyat > 0) {
+        const getiri =
+          (mevcutFiyat - oncekiFiyat) / oncekiFiyat;
+
+        gunlukGetiriler.push(getiri);
+      }
+    }
+
+    let volatilite = null;
+
+    if (gunlukGetiriler.length > 1) {
+      const ortalamaGetiri =
+        gunlukGetiriler.reduce(
+          (toplam, getiri) => toplam + getiri,
+          0
+        ) / gunlukGetiriler.length;
+
+      const varyans =
+        gunlukGetiriler.reduce(
+          (toplam, getiri) =>
+            toplam + Math.pow(getiri - ortalamaGetiri, 2),
+          0
+        ) / (gunlukGetiriler.length - 1);
+
+      volatilite = Math.sqrt(varyans) * 100;
+    }
+
+    finansalOzet = {
+      donemGetirisi,
+      enYuksekFiyat,
+      enDusukFiyat,
+      ortalamaHacim,
+      volatilite
+    };
+  }
+
 
 
   return (
@@ -392,9 +463,100 @@ function App() {
             </label>
           </div>
 
+          <nav className="sekme-menusu">
+
+            <button
+              type="button"
+              className={aktifSekme === 'genel' ? 'aktif' : ''}
+              onClick={() => setAktifSekme('genel')}
+            >
+              Genel Bakış
+            </button>
+
+            <button
+              type="button"
+              className={aktifSekme === 'duygu' ? 'aktif' : ''}
+              onClick={() => setAktifSekme('duygu')}
+            >
+              Duygu Analizi
+            </button>
+
+            <button
+              type="button"
+              className={aktifSekme === 'tahmin' ? 'aktif' : ''}
+              onClick={() => setAktifSekme('tahmin')}
+            >
+              Yapay Zekâ Tahminleri
+            </button>
+
+          </nav>
+
+          {aktifSekme === 'genel' && !fiyatYukleniyor && finansalOzet && (
+            <section className="finansal-ozet">
+              <h2>Finansal Özet</h2>
+
+              <div className="finansal-kartlar">
+
+                <div className="finansal-kart">
+                  <span>Dönem Getirisi</span>
+                  <strong
+                    style={{
+                      color:
+                        finansalOzet.donemGetirisi === null
+                          ? 'inherit'
+                          : finansalOzet.donemGetirisi > 0
+                            ? '#16a34a'
+                            : finansalOzet.donemGetirisi < 0
+                              ? '#dc2626'
+                              : 'inherit'
+                    }}
+                  >
+                    {finansalOzet.donemGetirisi !== null
+                      ? `%${finansalOzet.donemGetirisi.toFixed(2)}`
+                      : 'Yetersiz veri'}
+                  </strong>
+                </div>
+
+                <div className="finansal-kart">
+                  <span>En Yüksek Kapanış</span>
+                  <strong>
+                    {finansalOzet.enYuksekFiyat.toFixed(2)} TL
+                  </strong>
+                </div>
+
+                <div className="finansal-kart">
+                  <span>En Düşük Kapanış</span>
+                  <strong>
+                    {finansalOzet.enDusukFiyat.toFixed(2)} TL
+                  </strong>
+                </div>
+
+                <div className="finansal-kart">
+                  <span>Ortalama İşlem Hacmi</span>
+                  <strong>
+                    {finansalOzet.ortalamaHacim.toLocaleString(
+                      'tr-TR',
+                      { maximumFractionDigits: 2 }
+                    )}
+                  </strong>
+                </div>
+
+                <div className="finansal-kart">
+                  <span>Günlük Volatilite</span>
+                  <strong>
+                    {finansalOzet.volatilite !== null
+                      ? `%${finansalOzet.volatilite.toFixed(2)}`
+                      : 'Yetersiz veri'}
+                  </strong>
+                </div>
+
+              </div>
+            </section>
+          )}
 
 
-          {!fiyatYukleniyor && fiyatlar.length > 0 && (
+
+          {aktifSekme === 'genel' && !fiyatYukleniyor && fiyatlar.length > 0 && (
             <Plot
               data={[
                 {
@@ -431,7 +593,7 @@ function App() {
           )}
 
 
-          {!fiyatYukleniyor && fiyatlar.length > 0 && (
+          {aktifSekme === 'genel' && !fiyatYukleniyor && fiyatlar.length > 0 && (
             <Plot
               data={[
                 {
@@ -465,453 +627,459 @@ function App() {
             />
           )}
 
+          {aktifSekme === 'duygu' && (
+            <>
+              <div>
+                <h2>Duygu Analizi</h2>
 
-          <div>
-            <h2>Duygu Analizi</h2>
+                {duyguYukleniyor && (
+                  <p>Duygu analizi verileri yükleniyor...</p>
+                )}
 
-            {duyguYukleniyor && (
-              <p>Duygu analizi verileri yükleniyor...</p>
-            )}
+                {duyguHata && (
+                  <p style={{ color: 'red' }}>{duyguHata}</p>
+                )}
 
-            {duyguHata && (
-              <p style={{ color: 'red' }}>{duyguHata}</p>
-            )}
+                {!duyguYukleniyor &&
+                  !duyguHata &&
+                  duyguAnalizleri.length === 0 && (
+                    <p>Seçilen tarih aralığında duygu analizi verisi bulunamadı.</p>
+                  )}
 
-            {!duyguYukleniyor &&
-              !duyguHata &&
-              duyguAnalizleri.length === 0 && (
-                <p>Seçilen tarih aralığında duygu analizi verisi bulunamadı.</p>
-              )}
-
-            {!duyguYukleniyor &&
-              !duyguHata &&
-              duyguAnalizleri.length > 0 && (
-                <Plot
-                  data={[
-                    {
-                      x: duyguAnalizleri.map((veri) => veri.trading_date),
-                      y: duyguAnalizleri.map((veri) => veri.news_avg_score),
-                      type: 'scatter',
-                      mode: 'lines+markers',
-                      name: 'Haberler',
-                      line: { color: '#2563eb', width: 2 },
-                      connectgaps: false,
-                    },
-                    {
-                      x: duyguAnalizleri.map((veri) => veri.trading_date),
-                      y: duyguAnalizleri.map((veri) => veri.comment_avg_score),
-                      type: 'scatter',
-                      mode: 'lines+markers',
-                      name: 'Yorumlar',
-                      line: { color: '#ea580c', width: 2 },
-                      connectgaps: false,
-                    },
-                  ]}
-                  layout={{
-                    title: {
-                      text: `${seciliHisse} Günlük Duygu Analizi`,
-                    },
-                    xaxis: {
-                      title: { text: 'Tarih' },
-                    },
-                    yaxis: {
-                      title: { text: 'Duygu Skoru' },
-                      range: [-1, 1],
-                      zeroline: true,
-                      zerolinewidth: 2,
-                    },
-                    autosize: true,
-                  }}
-                  useResizeHandler={true}
-                  style={{ width: '100%', height: '400px' }}
-                  config={{
-                    responsive: true,
-                    displaylogo: false,
-                  }}
-                />
-              )}
-          </div>
-
-          <div>
-            <h2>Fiyat ve Duygu Analizi Karşılaştırması</h2>
-
-            {(fiyatYukleniyor || duyguYukleniyor) && (
-              <p>Karşılaştırma verileri yükleniyor...</p>
-            )}
-
-            {duyguHata && (
-              <p>Karşılaştırma için duygu verileri alınamadı.</p>
-            )}
-
-            {!fiyatYukleniyor &&
-              !duyguYukleniyor &&
-              !duyguHata &&
-              karsilastirmaVerileri.length > 0 && (
-                <>
-                  <Plot
-                    data={[
-                      {
-                        x: karsilastirmaVerileri.map(
-                          (veri) => veri.tarih
-                        ),
-                        y: karsilastirmaVerileri.map(
-                          (veri) => veri.kapanis
-                        ),
-                        type: 'scatter',
-                        mode: 'lines',
-                        name: 'Kapanış Fiyatı',
-                        yaxis: 'y',
-                        line: {
-                          color: '#2563eb',
-                          width: 3
-                        }
-                      },
-                      {
-                        x: karsilastirmaVerileri.map(
-                          (veri) => veri.tarih
-                        ),
-                        y: karsilastirmaVerileri.map(
-                          (veri) => veri.haberSkoru
-                        ),
-                        type: 'scatter',
-                        mode: 'lines+markers',
-                        name: 'Haber Skoru',
-                        yaxis: 'y2',
-                        line: {
-                          color: '#16a34a',
-                          width: 2
+                {!duyguYukleniyor &&
+                  !duyguHata &&
+                  duyguAnalizleri.length > 0 && (
+                    <Plot
+                      data={[
+                        {
+                          x: duyguAnalizleri.map((veri) => veri.trading_date),
+                          y: duyguAnalizleri.map((veri) => veri.news_avg_score),
+                          type: 'scatter',
+                          mode: 'lines+markers',
+                          name: 'Haberler',
+                          line: { color: '#2563eb', width: 2 },
+                          connectgaps: false,
                         },
-                        connectgaps: false
-                      },
-                      {
-                        x: karsilastirmaVerileri.map(
-                          (veri) => veri.tarih
-                        ),
-                        y: karsilastirmaVerileri.map(
-                          (veri) => veri.yorumSkoru
-                        ),
-                        type: 'scatter',
-                        mode: 'lines+markers',
-                        name: 'Yorum Skoru',
-                        yaxis: 'y2',
-                        line: {
-                          color: '#ea580c',
-                          width: 2
+                        {
+                          x: duyguAnalizleri.map((veri) => veri.trading_date),
+                          y: duyguAnalizleri.map((veri) => veri.comment_avg_score),
+                          type: 'scatter',
+                          mode: 'lines+markers',
+                          name: 'Yorumlar',
+                          line: { color: '#ea580c', width: 2 },
+                          connectgaps: false,
                         },
-                        connectgaps: false
-                      }
-                    ]}
-                    layout={{
-                      title: {
-                        text: `${seciliHisse} Fiyat ve Duygu Analizi`
-                      },
-                      xaxis: {
-                        title: { text: 'Tarih' },
-                        type: 'date'
-                      },
-                      yaxis: {
-                        title: { text: 'Fiyat (TL)' },
-                        side: 'left'
-                      },
-                      yaxis2: {
-                        title: { text: 'Duygu Skoru' },
-                        overlaying: 'y',
-                        side: 'right',
-                        range: [-1, 1],
-                        showgrid: false,
-                        zeroline: true
-                      },
-                      legend: {
-                        orientation: 'h',
-                        y: -0.2
-                      },
-                      hovermode: 'x unified',
-                      autosize: true,
-                      margin: {
-                        l: 70,
-                        r: 70,
-                        t: 60,
-                        b: 100
-                      }
-                    }}
-                    useResizeHandler={true}
-                    style={{
-                      width: '100%',
-                      height: '450px'
-                    }}
-                    config={{
-                      responsive: true,
-                      displaylogo: false
-                    }}
-                  />
-
-                  <p style={{ fontSize: '14px', color: '#6b7280' }}>
-                    Fiyat hareketleri ile duygu skorları arasındaki
-                    ilişki, tek başına neden-sonuç ilişkisi göstermez.
-                  </p>
-                </>
-              )}
-          </div>
-
-          <div>
-            <h2>Duygu Dağılımı</h2>
-
-            {dagilimYukleniyor && (
-              <p>Duygu dağılımı yükleniyor...</p>
-            )}
-
-            {dagilimHata && (
-              <p style={{ color: 'red' }}>{dagilimHata}</p>
-            )}
-
-            {!dagilimYukleniyor && !dagilimHata && duyguDagilimi && (
-              <div
-                style={{
-                  display: 'flex',
-                  flexWrap: 'wrap',
-                  gap: '20px'
-                }}
-              >
-                {['haber', 'yorum'].map((tur) => {
-                  const veriler = duyguDagilimi[tur];
-
-                  const degerler = [
-                    veriler.positive,
-                    veriler.negative,
-                    veriler.neutral
-                  ];
-
-                  const toplam = degerler.reduce(
-                    (sum, deger) => sum + deger,
-                    0
-                  );
-
-                  const baslik =
-                    tur === 'haber'
-                      ? 'Haberler (KAP dahil)'
-                      : 'Yorumlar';
-
-                  return (
-                    <div
-                      key={tur}
-                      style={{
-                        flex: '1 1 300px',
-                        minWidth: 0
+                      ]}
+                      layout={{
+                        title: {
+                          text: `${seciliHisse} Günlük Duygu Analizi`,
+                        },
+                        xaxis: {
+                          title: { text: 'Tarih' },
+                        },
+                        yaxis: {
+                          title: { text: 'Duygu Skoru' },
+                          range: [-1, 1],
+                          zeroline: true,
+                          zerolinewidth: 2,
+                        },
+                        autosize: true,
                       }}
-                    >
-                      <h3>{baslik}</h3>
-
-                      <p>Toplam içerik: {toplam}</p>
-
-                      {toplam === 0 ? (
-                        <p>Bu tarih aralığında içerik bulunamadı.</p>
-                      ) : (
-                        <Plot
-                          data={[
-                            {
-                              type: 'pie',
-                              labels: [
-                                'Olumlu',
-                                'Olumsuz',
-                                'Nötr'
-                              ],
-                              values: degerler,
-                              hole: 0.5,
-                              marker: {
-                                colors: [
-                                  '#16a34a',
-                                  '#dc2626',
-                                  '#9ca3af'
-                                ]
-                              },
-                              textinfo: 'percent',
-                              hovertemplate:
-                                '%{label}: %{value} adet (%{percent})<extra></extra>',
-                              sort: false
-                            }
-                          ]}
-                          layout={{
-                            autosize: true,
-                            showlegend: true,
-                            legend: {
-                              orientation: 'h'
-                            },
-                            margin: {
-                              t: 20,
-                              b: 40,
-                              l: 20,
-                              r: 20
-                            }
-                          }}
-                          useResizeHandler={true}
-                          style={{
-                            width: '100%',
-                            height: '320px'
-                          }}
-                          config={{
-                            responsive: true,
-                            displaylogo: false
-                          }}
-                        />
-                      )}
-                    </div>
-                  );
-                })}
+                      useResizeHandler={true}
+                      style={{ width: '100%', height: '400px' }}
+                      config={{
+                        responsive: true,
+                        displaylogo: false,
+                      }}
+                    />
+                  )}
               </div>
-            )}
-          </div>
 
-          <div>
-            <h2>Haber ve Yorumlar</h2>
+              <div>
+                <h2>Fiyat ve Duygu Analizi Karşılaştırması</h2>
 
-            {icerikYukleniyor && (
-              <p>Haber ve yorumlar yükleniyor...</p>
-            )}
+                {(fiyatYukleniyor || duyguYukleniyor) && (
+                  <p>Karşılaştırma verileri yükleniyor...</p>
+                )}
 
-            {icerikHata && (
-              <p style={{ color: 'red' }}>{icerikHata}</p>
-            )}
+                {duyguHata && (
+                  <p>Karşılaştırma için duygu verileri alınamadı.</p>
+                )}
 
-            {!icerikYukleniyor &&
-              !icerikHata &&
-              icerikler.length === 0 && (
-                <p>Bu aralıkta haber veya yorum bulunamadı.</p>
+                {!fiyatYukleniyor &&
+                  !duyguYukleniyor &&
+                  !duyguHata &&
+                  karsilastirmaVerileri.length > 0 && (
+                    <>
+                      <Plot
+                        data={[
+                          {
+                            x: karsilastirmaVerileri.map(
+                              (veri) => veri.tarih
+                            ),
+                            y: karsilastirmaVerileri.map(
+                              (veri) => veri.kapanis
+                            ),
+                            type: 'scatter',
+                            mode: 'lines',
+                            name: 'Kapanış Fiyatı',
+                            yaxis: 'y',
+                            line: {
+                              color: '#2563eb',
+                              width: 3
+                            }
+                          },
+                          {
+                            x: karsilastirmaVerileri.map(
+                              (veri) => veri.tarih
+                            ),
+                            y: karsilastirmaVerileri.map(
+                              (veri) => veri.haberSkoru
+                            ),
+                            type: 'scatter',
+                            mode: 'lines+markers',
+                            name: 'Haber Skoru',
+                            yaxis: 'y2',
+                            line: {
+                              color: '#16a34a',
+                              width: 2
+                            },
+                            connectgaps: false
+                          },
+                          {
+                            x: karsilastirmaVerileri.map(
+                              (veri) => veri.tarih
+                            ),
+                            y: karsilastirmaVerileri.map(
+                              (veri) => veri.yorumSkoru
+                            ),
+                            type: 'scatter',
+                            mode: 'lines+markers',
+                            name: 'Yorum Skoru',
+                            yaxis: 'y2',
+                            line: {
+                              color: '#ea580c',
+                              width: 2
+                            },
+                            connectgaps: false
+                          }
+                        ]}
+                        layout={{
+                          title: {
+                            text: `${seciliHisse} Fiyat ve Duygu Analizi`
+                          },
+                          xaxis: {
+                            title: { text: 'Tarih' },
+                            type: 'date'
+                          },
+                          yaxis: {
+                            title: { text: 'Fiyat (TL)' },
+                            side: 'left'
+                          },
+                          yaxis2: {
+                            title: { text: 'Duygu Skoru' },
+                            overlaying: 'y',
+                            side: 'right',
+                            range: [-1, 1],
+                            showgrid: false,
+                            zeroline: true
+                          },
+                          legend: {
+                            orientation: 'h',
+                            y: -0.2
+                          },
+                          hovermode: 'x unified',
+                          autosize: true,
+                          margin: {
+                            l: 70,
+                            r: 70,
+                            t: 60,
+                            b: 100
+                          }
+                        }}
+                        useResizeHandler={true}
+                        style={{
+                          width: '100%',
+                          height: '450px'
+                        }}
+                        config={{
+                          responsive: true,
+                          displaylogo: false
+                        }}
+                      />
+
+                      <p style={{ fontSize: '14px', color: '#6b7280' }}>
+                        Fiyat hareketleri ile duygu skorları arasındaki
+                        ilişki, tek başına neden-sonuç ilişkisi göstermez.
+                      </p>
+                    </>
+                  )}
+              </div>
+
+              <div>
+                <h2>Duygu Dağılımı</h2>
+
+                {dagilimYukleniyor && (
+                  <p>Duygu dağılımı yükleniyor...</p>
+                )}
+
+                {dagilimHata && (
+                  <p style={{ color: 'red' }}>{dagilimHata}</p>
+                )}
+
+                {!dagilimYukleniyor && !dagilimHata && duyguDagilimi && (
+                  <div
+                    style={{
+                      display: 'flex',
+                      flexWrap: 'wrap',
+                      gap: '20px'
+                    }}
+                  >
+                    {['haber', 'yorum'].map((tur) => {
+                      const veriler = duyguDagilimi[tur];
+
+                      const degerler = [
+                        veriler.positive,
+                        veriler.negative,
+                        veriler.neutral
+                      ];
+
+                      const toplam = degerler.reduce(
+                        (sum, deger) => sum + deger,
+                        0
+                      );
+
+                      const baslik =
+                        tur === 'haber'
+                          ? 'Haberler (KAP dahil)'
+                          : 'Yorumlar';
+
+                      return (
+                        <div
+                          key={tur}
+                          style={{
+                            flex: '1 1 300px',
+                            minWidth: 0
+                          }}
+                        >
+                          <h3>{baslik}</h3>
+
+                          <p>Toplam içerik: {toplam}</p>
+
+                          {toplam === 0 ? (
+                            <p>Bu tarih aralığında içerik bulunamadı.</p>
+                          ) : (
+                            <Plot
+                              data={[
+                                {
+                                  type: 'pie',
+                                  labels: [
+                                    'Olumlu',
+                                    'Olumsuz',
+                                    'Nötr'
+                                  ],
+                                  values: degerler,
+                                  hole: 0.5,
+                                  marker: {
+                                    colors: [
+                                      '#16a34a',
+                                      '#dc2626',
+                                      '#9ca3af'
+                                    ]
+                                  },
+                                  textinfo: 'percent',
+                                  hovertemplate:
+                                    '%{label}: %{value} adet (%{percent})<extra></extra>',
+                                  sort: false
+                                }
+                              ]}
+                              layout={{
+                                autosize: true,
+                                showlegend: true,
+                                legend: {
+                                  orientation: 'h'
+                                },
+                                margin: {
+                                  t: 20,
+                                  b: 40,
+                                  l: 20,
+                                  r: 20
+                                }
+                              }}
+                              useResizeHandler={true}
+                              style={{
+                                width: '100%',
+                                height: '320px'
+                              }}
+                              config={{
+                                responsive: true,
+                                displaylogo: false
+                              }}
+                            />
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+
+              <div>
+                <h2>Haber ve Yorumlar</h2>
+
+                {icerikYukleniyor && (
+                  <p>Haber ve yorumlar yükleniyor...</p>
+                )}
+
+                {icerikHata && (
+                  <p style={{ color: 'red' }}>{icerikHata}</p>
+                )}
+
+                {!icerikYukleniyor &&
+                  !icerikHata &&
+                  icerikler.length === 0 && (
+                    <p>Bu aralıkta haber veya yorum bulunamadı.</p>
+                  )}
+
+                {!icerikYukleniyor &&
+                  !icerikHata &&
+                  icerikler.length > 0 && (
+                    <div>
+                      <p>Gösterilen içerik sayısı: {icerikler.length}</p>
+
+                      {icerikler.map((icerik) => (
+                        <div
+                          key={icerik.id}
+                          style={{
+                            border: '1px solid #d1d5db',
+                            borderRadius: '8px',
+                            padding: '16px',
+                            marginBottom: '12px',
+                            overflowWrap: 'anywhere'
+                          }}
+                        >
+                          <p>
+                            {new Date(icerik.published_at).toLocaleString(
+                              'tr-TR',
+                              { timeZone: 'Europe/Istanbul' }
+                            )}
+                            {' | '}
+                            {icerik.source}
+                            {' | '}
+                            {icerik.type === 'news'
+                              ? 'Haber'
+                              : icerik.type === 'kap'
+                                ? 'KAP Bildirimi'
+                                : icerik.type === 'comment'
+                                  ? 'Yorum'
+                                  : icerik.type}
+                          </p>
+
+                          {icerik.title && <h3>{icerik.title}</h3>}
+
+                          <p>
+                            {icerik.text.length > 300
+                              ? icerik.text.slice(0, 300) + '...'
+                              : icerik.text}
+                          </p>
+
+                          <p>
+                            Duygu:{' '}
+                            <strong
+                              style={{
+                                color:
+                                  icerik.label === 'positive'
+                                    ? '#16a34a'
+                                    : icerik.label === 'negative'
+                                      ? '#dc2626'
+                                      : '#6b7280'
+                              }}
+                            >
+                              {icerik.label === 'positive'
+                                ? 'Olumlu'
+                                : icerik.label === 'negative'
+                                  ? 'Olumsuz'
+                                  : icerik.label === 'neutral'
+                                    ? 'Nötr'
+                                    : icerik.label}
+                            </strong>
+                            {' | '}
+                            Skor: {icerik.score.toFixed(4)}
+                          </p>
+
+                          {icerik.url && (
+                            <a
+                              href={icerik.url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                            >
+                              Kaynağa git
+                            </a>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+              </div>
+
+            </>
+          )}
+
+          {aktifSekme === 'tahmin' && (
+
+            <div>
+              <h2>Yapay Zekâ Tahminleri</h2>
+
+              {tahminYukleniyor && (
+                <p>Tahminler yükleniyor...</p>
               )}
 
-            {!icerikYukleniyor &&
-              !icerikHata &&
-              icerikler.length > 0 && (
+              {tahminHata && (
+                <p style={{ color: 'red' }}>{tahminHata}</p>
+              )}
+
+              {!tahminYukleniyor && tahmin && tahmin.symbol === seciliHisse && (
                 <div>
-                  <p>Gösterilen içerik sayısı: {icerikler.length}</p>
+                  <p>Son işlem günü: {tahmin.son_islem_gunu}</p>
+                  <p>Bir sonraki işlem günü için tahminler:</p>
 
-                  {icerikler.map((icerik) => (
-                    <div
-                      key={icerik.id}
-                      style={{
-                        border: '1px solid #d1d5db',
-                        borderRadius: '8px',
-                        padding: '16px',
-                        marginBottom: '12px',
-                        overflowWrap: 'anywhere'
-                      }}
-                    >
-                      <p>
-                        {new Date(icerik.published_at).toLocaleString(
-                          'tr-TR',
-                          { timeZone: 'Europe/Istanbul' }
-                        )}
-                        {' | '}
-                        {icerik.source}
-                        {' | '}
-                        {icerik.type === 'news'
-                          ? 'Haber'
-                          : icerik.type === 'kap'
-                            ? 'KAP Bildirimi'
-                            : icerik.type === 'comment'
-                              ? 'Yorum'
-                              : icerik.type}
-                      </p>
-
-                      {icerik.title && <h3>{icerik.title}</h3>}
+                  {tahmin.tahminler.map((model) => (
+                    <div key={model.model}>
+                      <h3>{model.model}</h3>
 
                       <p>
-                        {icerik.text.length > 300
-                          ? icerik.text.slice(0, 300) + '...'
-                          : icerik.text}
-                      </p>
-
-                      <p>
-                        Duygu:{' '}
+                        Tahmin edilen yön:{' '}
                         <strong
                           style={{
-                            color:
-                              icerik.label === 'positive'
-                                ? '#16a34a'
-                                : icerik.label === 'negative'
-                                  ? '#dc2626'
-                                  : '#6b7280'
+                            color: model.yon === 'Yükseliş'
+                              ? 'green'
+                              : 'red',
                           }}
                         >
-                          {icerik.label === 'positive'
-                            ? 'Olumlu'
-                            : icerik.label === 'negative'
-                              ? 'Olumsuz'
-                              : icerik.label === 'neutral'
-                                ? 'Nötr'
-                                : icerik.label}
+                          {model.yon}
                         </strong>
-                        {' | '}
-                        Skor: {icerik.score.toFixed(4)}
                       </p>
 
-                      {icerik.url && (
-                        <a
-                          href={icerik.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                        >
-                          Kaynağa git
-                        </a>
-                      )}
+                      <p>
+                        Tahmin olasılığı: %
+                        {(model.olasilik * 100).toFixed(2)}
+                      </p>
                     </div>
                   ))}
+
+                  <p style={{ color: '#b45309' }}>
+                    {tahmin.uyari}
+                  </p>
                 </div>
               )}
-          </div>
+            </div>
+          )}
 
+          {aktifSekme === 'genel' && fiyatYukleniyor && (
+            <p>Fiyatlar yükleniyor...</p>
+          )}
 
-
-          <div>
-            <h2>Yapay Zekâ Tahminleri</h2>
-
-            {tahminYukleniyor && (
-              <p>Tahminler yükleniyor...</p>
-            )}
-
-            {tahminHata && (
-              <p style={{ color: 'red' }}>{tahminHata}</p>
-            )}
-
-            {!tahminYukleniyor && tahmin && tahmin.symbol === seciliHisse && (
-              <div>
-                <p>Son işlem günü: {tahmin.son_islem_gunu}</p>
-                <p>Bir sonraki işlem günü için tahminler:</p>
-
-                {tahmin.tahminler.map((model) => (
-                  <div key={model.model}>
-                    <h3>{model.model}</h3>
-
-                    <p>
-                      Tahmin edilen yön:{' '}
-                      <strong
-                        style={{
-                          color: model.yon === 'Yükseliş'
-                            ? 'green'
-                            : 'red',
-                        }}
-                      >
-                        {model.yon}
-                      </strong>
-                    </p>
-
-                    <p>
-                      Tahmin olasılığı: %
-                      {(model.olasilik * 100).toFixed(2)}
-                    </p>
-                  </div>
-                ))}
-
-                <p style={{ color: '#b45309' }}>
-                  {tahmin.uyari}
-                </p>
-              </div>
-            )}
-          </div>
-
-
-          {fiyatYukleniyor && <p>Fiyatlar yükleniyor...</p>}
-
-          {!fiyatYukleniyor && (
+          {aktifSekme === 'genel' && !fiyatYukleniyor && fiyatlar.length > 0 && (
             <table>
               <thead>
                 <tr>
@@ -937,5 +1105,6 @@ function App() {
     </div>
   )
 }
+
 
 export default App
