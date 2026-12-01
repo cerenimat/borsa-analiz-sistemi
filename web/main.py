@@ -8,16 +8,16 @@ from fastapi import FastAPI, HTTPException
 
 app = FastAPI(title="Borsa Analiz Sistemi")
 
-# Proje ana klasorunu buluyoruz.
+# Proje ana klasörünü buluyoruz.
 PROJE_KLASORU = Path(__file__).resolve().parent.parent
 
-# Veritabaninin konumunu belirliyoruz.
+# Veritabanının konumunu belirliyoruz.
 VERITABANI = PROJE_KLASORU / "data" / "borsa.db"
 
 
 @app.get("/")
 def ana_sayfa():
-    return {"mesaj": "Borsa Analiz Sistemi API calisiyor"}
+    return {"mesaj": "Borsa Analiz Sistemi API çalışıyor"}
 
 
 @app.get("/fiyat/{sembol}")
@@ -29,10 +29,10 @@ def hisse_fiyatlari(
     if start and end and start > end:
         raise HTTPException(
             status_code=400,
-            detail="Baslangic tarihi bitis tarihinden sonra olamaz."
+            detail="Başlangıç tarihi bitiş tarihinden sonra olamaz."
         )
     
-    # Veritabanini salt okunur modda aciyoruz.
+    # Veritabanını salt okunur modda açıyoruz.
     with sqlite3.connect(
         f"{VERITABANI.as_uri()}?mode=ro",
         uri=True
@@ -62,7 +62,7 @@ def hisse_fiyatlari(
     if not veriler:
         raise HTTPException(
             status_code=404,
-            detail="Bu hisse icin fiyat verisi bulunamadi."
+            detail="Bu hisse için fiyat verisi bulunamadı."
         )
 
     return {

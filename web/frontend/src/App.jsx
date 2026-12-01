@@ -322,6 +322,19 @@ function App() {
 
   }, [seciliHisse, baslangicTarihi, bitisTarihi]);
 
+  const karsilastirmaVerileri = fiyatlar.map((fiyat) => {
+    const duygu = duyguAnalizleri.find(
+      (veri) => veri.trading_date === fiyat.date
+    );
+
+    return {
+      tarih: fiyat.date,
+      kapanis: fiyat.close,
+      haberSkoru: duygu?.news_avg_score ?? null,
+      yorumSkoru: duygu?.comment_avg_score ?? null
+    };
+  });
+
 
 
   return (
@@ -516,6 +529,127 @@ function App() {
                     displaylogo: false,
                   }}
                 />
+              )}
+          </div>
+
+          <div>
+            <h2>Fiyat ve Duygu Analizi Karşılaştırması</h2>
+
+            {(fiyatYukleniyor || duyguYukleniyor) && (
+              <p>Karşılaştırma verileri yükleniyor...</p>
+            )}
+
+            {duyguHata && (
+              <p>Karşılaştırma için duygu verileri alınamadı.</p>
+            )}
+
+            {!fiyatYukleniyor &&
+              !duyguYukleniyor &&
+              !duyguHata &&
+              karsilastirmaVerileri.length > 0 && (
+                <>
+                  <Plot
+                    data={[
+                      {
+                        x: karsilastirmaVerileri.map(
+                          (veri) => veri.tarih
+                        ),
+                        y: karsilastirmaVerileri.map(
+                          (veri) => veri.kapanis
+                        ),
+                        type: 'scatter',
+                        mode: 'lines',
+                        name: 'Kapanış Fiyatı',
+                        yaxis: 'y',
+                        line: {
+                          color: '#2563eb',
+                          width: 3
+                        }
+                      },
+                      {
+                        x: karsilastirmaVerileri.map(
+                          (veri) => veri.tarih
+                        ),
+                        y: karsilastirmaVerileri.map(
+                          (veri) => veri.haberSkoru
+                        ),
+                        type: 'scatter',
+                        mode: 'lines+markers',
+                        name: 'Haber Skoru',
+                        yaxis: 'y2',
+                        line: {
+                          color: '#16a34a',
+                          width: 2
+                        },
+                        connectgaps: false
+                      },
+                      {
+                        x: karsilastirmaVerileri.map(
+                          (veri) => veri.tarih
+                        ),
+                        y: karsilastirmaVerileri.map(
+                          (veri) => veri.yorumSkoru
+                        ),
+                        type: 'scatter',
+                        mode: 'lines+markers',
+                        name: 'Yorum Skoru',
+                        yaxis: 'y2',
+                        line: {
+                          color: '#ea580c',
+                          width: 2
+                        },
+                        connectgaps: false
+                      }
+                    ]}
+                    layout={{
+                      title: {
+                        text: `${seciliHisse} Fiyat ve Duygu Analizi`
+                      },
+                      xaxis: {
+                        title: { text: 'Tarih' },
+                        type: 'date'
+                      },
+                      yaxis: {
+                        title: { text: 'Fiyat (TL)' },
+                        side: 'left'
+                      },
+                      yaxis2: {
+                        title: { text: 'Duygu Skoru' },
+                        overlaying: 'y',
+                        side: 'right',
+                        range: [-1, 1],
+                        showgrid: false,
+                        zeroline: true
+                      },
+                      legend: {
+                        orientation: 'h',
+                        y: -0.2
+                      },
+                      hovermode: 'x unified',
+                      autosize: true,
+                      margin: {
+                        l: 70,
+                        r: 70,
+                        t: 60,
+                        b: 100
+                      }
+                    }}
+                    useResizeHandler={true}
+                    style={{
+                      width: '100%',
+                      height: '450px'
+                    }}
+                    config={{
+                      responsive: true,
+                      displaylogo: false
+                    }}
+                  />
+
+                  <p style={{ fontSize: '14px', color: '#6b7280' }}>
+                    Fiyat hareketleri ile duygu skorları arasındaki
+                    ilişki, tek başına neden-sonuç ilişkisi göstermez.
+                  </p>
+                </>
               )}
           </div>
 
