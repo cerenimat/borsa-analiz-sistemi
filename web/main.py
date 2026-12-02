@@ -336,4 +336,53 @@ def test_tahminleri(sembol: str):
 
     return test_verileri
 
+@app.get("/piyasa-duygu-ozeti")
+def piyasa_duygu_ozeti():
+    with sqlite3.connect(
+        f"file:{VERITABANI}?mode=ro",
+        uri=True
+    ) as conn:
+
+        conn.row_factory = sqlite3.Row
+
+        son_islem_gunu = conn.execute(
+            "SELECT MAX(date) FROM prices"
+        ).fetchone()[0]
+
+        if son_islem_gunu is None:
+            raise HTTPException(
+                status_code=404,
+                detail="İşlem günü verisi bulunamadı."
+            )
+
+        sorgu = """
+            SELECT
+                s.symbol,
+                s.name,
+                d.news_avg_score,
+                COALESCE(d.news_count, 0) AS news_count,
+                d.comment_avg_score,
+                COALESCE(d.comment_count, 0) AS comment_count
+            FROM stocks s
+            LEFT JOIN daily_sentiment d
+                ON d.symbol = s.symbol
+                AND d.model = 'BERTurk'
+                AND d.trading_date = ?
+            ORDER BY
+                d.news_avg_score IS NULL,
+                d.news_avg_score DESC,
+                s.symbol
+        """
+
+        satirlar = conn.execute(
+            sorgu,
+            (son_islem_gunu,)
+        ).fetchall()
+
+    return {
+        "son_islem_gunu": son_islem_gunu,
+        "model": "BERTurk",
+        "hisseler": [dict(satir) for satir in satirlar]
+    }
+
 
