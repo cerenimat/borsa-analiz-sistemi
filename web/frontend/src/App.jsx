@@ -11,7 +11,6 @@ function App() {
   const [fiyatYukleniyor, setFiyatYukleniyor] = useState(false)
   const [baslangicTarihi, setBaslangicTarihi] = useState('')
   const [bitisTarihi, setBitisTarihi] = useState('')
-
   const [tahmin, setTahmin] = useState(null)
   const [tahminYukleniyor, setTahminYukleniyor] = useState(false)
   const [tahminHata, setTahminHata] = useState('')
@@ -25,6 +24,16 @@ function App() {
   const [dagilimYukleniyor, setDagilimYukleniyor] = useState(false);
   const [dagilimHata, setDagilimHata] = useState('');
   const [aktifSekme, setAktifSekme] = useState('genel');
+  const [modelPerformansi, setModelPerformansi] = useState(null);
+  const [performansYukleniyor, setPerformansYukleniyor] = useState(false);
+  const [performansHata, setPerformansHata] = useState('');
+  const [testTahminleri, setTestTahminleri] = useState(null);
+  const [testTahminYukleniyor, setTestTahminYukleniyor] = useState(false);
+  const [testTahminHata, setTestTahminHata] = useState('');
+  const [teknikDetayAcik, setTeknikDetayAcik] = useState(false);
+  const [seciliMatrisModeli, setSeciliMatrisModeli] = useState('Lojistik Regresyon');
+  const [seciliGrafikModeli, setSeciliGrafikModeli] = useState('Lojistik Regresyon');
+
 
 
   useEffect(() => {
@@ -324,6 +333,94 @@ function App() {
 
   }, [seciliHisse, baslangicTarihi, bitisTarihi]);
 
+  useEffect(() => {
+    setModelPerformansi(null);
+    setPerformansHata('');
+
+    if (!seciliHisse) {
+      setPerformansYukleniyor(false);
+      return;
+    }
+
+    const controller = new AbortController();
+
+    const performansVerileriniGetir = async () => {
+      setPerformansYukleniyor(true);
+
+      try {
+        const response = await fetch(
+          `/api/model-performansi/${seciliHisse}`,
+          { signal: controller.signal }
+        );
+
+        if (!response.ok) {
+          throw new Error('Model performans verileri alınamadı.');
+        }
+
+        const data = await response.json();
+        setModelPerformansi(data);
+
+      } catch (error) {
+        if (error.name !== 'AbortError') {
+          setPerformansHata(error.message);
+        }
+      } finally {
+        if (!controller.signal.aborted) {
+          setPerformansYukleniyor(false);
+        }
+      }
+    };
+
+    performansVerileriniGetir();
+
+    return () => controller.abort();
+
+  }, [seciliHisse]);
+
+  useEffect(() => {
+    setTestTahminleri(null);
+    setTestTahminHata('');
+
+    if (!seciliHisse) {
+      setTestTahminYukleniyor(false);
+      return;
+    }
+
+    const controller = new AbortController();
+
+    const testTahminleriniGetir = async () => {
+      setTestTahminYukleniyor(true);
+
+      try {
+        const response = await fetch(
+          `/api/test-tahminleri/${seciliHisse}`,
+          { signal: controller.signal }
+        );
+
+        if (!response.ok) {
+          throw new Error('Test tahminleri alınamadı.');
+        }
+
+        const data = await response.json();
+        setTestTahminleri(data);
+
+      } catch (error) {
+        if (error.name !== 'AbortError') {
+          setTestTahminHata(error.message);
+        }
+
+      } finally {
+        if (!controller.signal.aborted) {
+          setTestTahminYukleniyor(false);
+        }
+      }
+    };
+
+    testTahminleriniGetir();
+
+    return () => controller.abort();
+  }, [seciliHisse]);
+
   const karsilastirmaVerileri = fiyatlar.map((fiyat) => {
     const duygu = duyguAnalizleri.find(
       (veri) => veri.trading_date === fiyat.date
@@ -406,6 +503,13 @@ function App() {
     };
   }
 
+  const seciliModelPerformansi = modelPerformansi?.results.find(
+    (model) => model.model === seciliMatrisModeli
+  );
+
+  const karisiklikMatrisi =
+    seciliModelPerformansi?.confusion_matrix;
+
 
 
   return (
@@ -487,6 +591,14 @@ function App() {
               onClick={() => setAktifSekme('tahmin')}
             >
               Yapay Zekâ Tahminleri
+            </button>
+
+            <button
+              type="button"
+              className={aktifSekme === 'performans' ? 'aktif' : ''}
+              onClick={() => setAktifSekme('performans')}
+            >
+              Model Karşılaştırması
             </button>
 
           </nav>
@@ -1073,6 +1185,452 @@ function App() {
                 </div>
               )}
             </div>
+          )}
+
+          {aktifSekme === 'performans' && (
+            <section className="model-performansi">
+              <h2>Model Performansı</h2>
+
+              {performansYukleniyor && (
+                <p>Model performans verileri yükleniyor...</p>
+              )}
+
+              {performansHata && (
+                <p style={{ color: 'red' }}>{performansHata}</p>
+              )}
+
+              {!performansYukleniyor &&
+                !performansHata &&
+                modelPerformansi &&
+                modelPerformansi.symbol === seciliHisse && (
+                  <>
+                    <p>
+                      Modellerin geçmiş test verileri üzerindeki
+                      performans sonuçları.
+                    </p>
+
+                    <div className="finansal-kartlar">
+                      {modelPerformansi.results.map((model) => (
+                        <div
+                          className="finansal-kart"
+                          key={model.model}
+                        >
+                          <span>
+                            {model.model === 'Cogunluk Sinifi (Temel)'
+                              ? 'Çoğunluk Sınıfı (Temel)'
+                              : model.model}
+                          </span>
+
+                          <strong>
+                            %{(model.accuracy * 100).toFixed(2)}
+                          </strong>
+
+                          <span>Geçmiş test doğruluğu</span>
+                        </div>
+                      ))}
+                    </div>
+
+                    <p>
+                      Test dönemi: {modelPerformansi.test_period[0]}
+                      {' – '}
+                      {modelPerformansi.test_period[1]}
+                    </p>
+
+                    <p>
+                      Test veri sayısı: {modelPerformansi.test_size}
+                    </p>
+
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setTeknikDetayAcik(!teknikDetayAcik)
+                      }
+                      aria-expanded={teknikDetayAcik}
+                    >
+                      {teknikDetayAcik
+                        ? 'Teknik detayları gizle'
+                        : 'Teknik detayları incele'}
+                    </button>
+
+                    {teknikDetayAcik && (
+                      <div>
+                        <h3>Detaylı Model Karşılaştırması</h3>
+                        <p style={{ fontSize: '14px', color: '#6b7280' }}>
+                          Çoğunluk sınıfı, eğitim verilerinde en sık görülen yönü
+                          sürekli tahmin eden temel karşılaştırma yöntemidir.
+                          Makine öğrenmesi modellerinin bu basit yönteme göre
+                          başarısını değerlendirmek için kullanılır.
+                        </p>
+
+                        <div style={{ overflowX: 'auto' }}>
+                          <table>
+                            <thead>
+                              <tr>
+                                <th>Model</th>
+
+                                <th>
+                                  Doğruluk (Accuracy){' '}
+                                  <span
+                                    title="Tüm tahminler içinde doğru tahminlerin oranıdır."
+                                    style={{ cursor: 'help', color: '#64748b' }}
+                                  >
+                                    ⓘ
+                                  </span>
+                                </th>
+
+                                <th>
+                                  Kesinlik (Precision){' '}
+                                  <span
+                                    title="Yükseliş olarak tahmin edilen örneklerin ne kadarının gerçekten yükseliş olduğunu gösterir."
+                                    style={{ cursor: 'help', color: '#64748b' }}
+                                  >
+                                    ⓘ
+                                  </span>
+                                </th>
+
+                                <th>
+                                  Duyarlılık (Recall){' '}
+                                  <span
+                                    title="Gerçekleşen yükselişlerin ne kadarının model tarafından doğru tespit edildiğini gösterir."
+                                    style={{ cursor: 'help', color: '#64748b' }}
+                                  >
+                                    ⓘ
+                                  </span>
+                                </th>
+
+                                <th>
+                                  F1 Skoru{' '}
+                                  <span
+                                    title="Kesinlik ve duyarlılık değerlerinin harmonik ortalamasıdır."
+                                    style={{ cursor: 'help', color: '#64748b' }}
+                                  >
+                                    ⓘ
+                                  </span>
+                                </th>
+                              </tr>
+                            </thead>
+
+                            <tbody>
+                              {modelPerformansi.results.map((model) => (
+                                <tr key={model.model}>
+                                  <td>
+                                    {model.model === 'Cogunluk Sinifi (Temel)'
+                                      ? 'Çoğunluk Sınıfı (Temel)'
+                                      : model.model}
+                                  </td>
+
+                                  <td>
+                                    %{(model.accuracy * 100).toFixed(2)}
+                                  </td>
+
+                                  <td>
+                                    %{(model.precision * 100).toFixed(2)}
+                                  </td>
+
+                                  <td>
+                                    %{(model.recall * 100).toFixed(2)}
+                                  </td>
+
+                                  <td>
+                                    %{(model.f1 * 100).toFixed(2)}
+                                  </td>
+                                </tr>
+                              ))}
+                            </tbody>
+                          </table>
+                        </div>
+                        <Plot
+                          data={[
+                            {
+                              x: modelPerformansi.results.map(model =>
+                                model.model === 'Cogunluk Sinifi (Temel)'
+                                  ? 'Çoğunluk Sınıfı (Temel)'
+                                  : model.model
+                              ),
+                              y: modelPerformansi.results.map(model => model.accuracy * 100),
+                              type: 'bar',
+                              name: 'Doğruluk',
+                              marker: { color: '#2563eb' }
+                            },
+                            {
+                              x: modelPerformansi.results.map(model =>
+                                model.model === 'Cogunluk Sinifi (Temel)'
+                                  ? 'Çoğunluk Sınıfı (Temel)'
+                                  : model.model
+                              ),
+                              y: modelPerformansi.results.map(model => model.precision * 100),
+                              type: 'bar',
+                              name: 'Kesinlik',
+                              marker: { color: '#16a34a' }
+                            },
+                            {
+                              x: modelPerformansi.results.map(model =>
+                                model.model === 'Cogunluk Sinifi (Temel)'
+                                  ? 'Çoğunluk Sınıfı (Temel)'
+                                  : model.model
+                              ),
+                              y: modelPerformansi.results.map(model => model.recall * 100),
+                              type: 'bar',
+                              name: 'Duyarlılık',
+                              marker: { color: '#ea580c' }
+                            },
+                            {
+                              x: modelPerformansi.results.map(model =>
+                                model.model === 'Cogunluk Sinifi (Temel)'
+                                  ? 'Çoğunluk Sınıfı (Temel)'
+                                  : model.model
+                              ),
+                              y: modelPerformansi.results.map(model => model.f1 * 100),
+                              type: 'bar',
+                              name: 'F1 Skoru',
+                              marker: { color: '#9333ea' }
+                            }
+                          ]}
+                          layout={{
+                            title: {
+                              text: `${seciliHisse} Model Performansı Karşılaştırması`
+                            },
+                            barmode: 'group',
+                            xaxis: {
+                              title: { text: 'Modeller' },
+                              automargin: true
+                            },
+                            yaxis: {
+                              title: { text: 'Performans (%)' },
+                              range: [0, 100],
+                              ticksuffix: '%'
+                            },
+                            legend: {
+                              orientation: 'h',
+                              y: -0.25
+                            },
+                            autosize: true,
+                            margin: { l: 60, r: 30, t: 60, b: 120 }
+                          }}
+                          useResizeHandler={true}
+                          style={{ width: '100%', height: '450px' }}
+                          config={{ responsive: true, displaylogo: false }}
+                        />
+                        <div>
+                          <h3>Karışıklık Matrisi</h3>
+
+                          <label>
+                            İncelenecek model:{' '}
+                            <select
+                              value={seciliMatrisModeli}
+                              onChange={(event) =>
+                                setSeciliMatrisModeli(event.target.value)
+                              }
+                            >
+                              {modelPerformansi.results.map((model) => (
+                                <option key={model.model} value={model.model}>
+                                  {model.model === 'Cogunluk Sinifi (Temel)'
+                                    ? 'Çoğunluk Sınıfı (Temel)'
+                                    : model.model}
+                                </option>
+                              ))}
+                            </select>
+                          </label>
+
+                          {karisiklikMatrisi && (
+                            <table style={{ marginTop: '20px' }}>
+                              <thead>
+                                <tr>
+                                  <th>Gerçek / Tahmin</th>
+                                  <th>Tahmin: Yükseliş yok</th>
+                                  <th>Tahmin: Yükseliş</th>
+                                </tr>
+                              </thead>
+
+                              <tbody>
+                                <tr>
+                                  <th>Gerçek: Yükseliş yok</th>
+
+                                  <td style={{
+                                    backgroundColor: '#dcfce7',
+                                    color: '#166534'
+                                  }}>
+                                    <strong>{karisiklikMatrisi.tn}</strong>
+                                    <p>Doğru pozitif (TN)</p>
+                                  </td>
+
+                                  <td style={{
+                                    backgroundColor: '#fee2e2',
+                                    color: '#991b1b'
+                                  }}>
+                                    <strong>{karisiklikMatrisi.fp}</strong>
+                                    <p>Yanlış pozitif (FP)</p>
+                                  </td>
+                                </tr>
+
+                                <tr>
+                                  <th>Gerçek: Yükseliş</th>
+
+                                  <td style={{
+                                    backgroundColor: '#fee2e2',
+                                    color: '#991b1b'
+                                  }}>
+                                    <strong>{karisiklikMatrisi.fn}</strong>
+                                    <p>Yanlış negatif (FN)</p>
+                                  </td>
+
+                                  <td style={{
+                                    backgroundColor: '#dcfce7',
+                                    color: '#166534'
+                                  }}>
+                                    <strong>{karisiklikMatrisi.tp}</strong>
+                                    <p>Doğru yükseliş (TP)</p>
+                                  </td>
+                                </tr>
+                              </tbody>
+                            </table>
+                          )}
+
+                          {karisiklikMatrisi && (
+                            <div>
+                              <p>
+                                Doğru tahmin sayısı:{' '}
+                                {karisiklikMatrisi.tn + karisiklikMatrisi.tp}
+                              </p>
+
+                              <p>
+                                Yanlış tahmin sayısı:{' '}
+                                {karisiklikMatrisi.fp + karisiklikMatrisi.fn}
+                              </p>
+                              <p style={{ fontSize: '14px', color: '#6b7280' }}>
+                                Pozitif sınıf fiyatın yükselmesini, negatif sınıf
+                                ise fiyatın düşmesini veya değişmemesini ifade eder.
+                              </p>
+                            </div>
+                          )}
+                        </div>
+
+                        <div>
+                          <h3>Gerçekleşen ve Tahmin Edilen Yön</h3>
+
+                          {testTahminYukleniyor && (
+                            <p>Test tahminleri yükleniyor...</p>
+                          )}
+
+                          {testTahminHata && (
+                            <p style={{ color: 'red' }}>
+                              {testTahminHata}
+                            </p>
+                          )}
+
+                          {!testTahminYukleniyor &&
+                            !testTahminHata &&
+                            testTahminleri &&
+                            testTahminleri.symbol === seciliHisse && (
+                              <>
+                                <label>
+                                  İncelenecek model:{' '}
+                                  <select
+                                    value={seciliGrafikModeli}
+                                    onChange={(event) =>
+                                      setSeciliGrafikModeli(event.target.value)
+                                    }
+                                  >
+                                    {Object.keys(testTahminleri.predictions).map(
+                                      (model) => (
+                                        <option key={model} value={model}>
+                                          {model === 'Cogunluk Sinifi (Temel)'
+                                            ? 'Çoğunluk Sınıfı (Temel)'
+                                            : model}
+                                        </option>
+                                      )
+                                    )}
+                                  </select>
+                                </label>
+
+                                <Plot
+                                  data={[
+                                    {
+                                      x: testTahminleri.dates,
+                                      y: testTahminleri.actual,
+                                      type: 'scatter',
+                                      mode: 'lines+markers',
+                                      name: 'Gerçekleşen yön',
+                                      line: {
+                                        color: '#2563eb',
+                                        shape: 'hv',
+                                        width: 2
+                                      }
+                                    },
+                                    {
+                                      x: testTahminleri.dates,
+                                      y: testTahminleri.predictions[
+                                        seciliGrafikModeli
+                                      ],
+                                      type: 'scatter',
+                                      mode: 'lines+markers',
+                                      name: 'Tahmin edilen yön',
+                                      line: {
+                                        color: '#ea580c',
+                                        shape: 'hv',
+                                        dash: 'dash',
+                                        width: 2
+                                      }
+                                    }
+                                  ]}
+                                  layout={{
+                                    title: {
+                                      text: `${seciliHisse} - ${seciliGrafikModeli}`
+                                    },
+                                    xaxis: {
+                                      title: { text: 'Tahmine esas işlem günü' },
+                                      type: 'date'
+                                    },
+                                    yaxis: {
+                                      tickvals: [0, 1],
+                                      ticktext: ['Yükseliş yok', 'Yükseliş'],
+                                      range: [-0.2, 1.2],
+                                      fixedrange: true
+                                    },
+                                    hovermode: 'x unified',
+                                    legend: {
+                                      orientation: 'h',
+                                      y: -0.25
+                                    },
+                                    autosize: true,
+                                    margin: {
+                                      l: 110,
+                                      r: 30,
+                                      t: 60,
+                                      b: 100
+                                    }
+                                  }}
+                                  useResizeHandler={true}
+                                  style={{ width: '100%', height: '400px' }}
+                                  config={{
+                                    responsive: true,
+                                    displaylogo: false
+                                  }}
+                                />
+
+                                <p style={{
+                                  fontSize: '14px',
+                                  color: '#6b7280'
+                                }}>
+                                  Grafikteki tarihler tahmine esas işlem gününü
+                                  gösterir. Gerçekleşen ve tahmin edilen yönler
+                                  bir sonraki işlem gününe aittir.
+                                  Yükseliş yok ifadesi, fiyatın düşmesi veya
+                                  değişmemesi durumlarını kapsar.
+                                </p>
+                              </>
+                            )}
+                        </div>
+                      </div>
+                    )}
+
+                    <p style={{ fontSize: '14px', color: '#6b7280' }}>
+                      Geçmiş model performansı gelecekteki başarıyı
+                      garanti etmez. Yatırım tavsiyesi değildir.
+                    </p>
+                  </>
+                )}
+            </section>
           )}
 
           {aktifSekme === 'genel' && fiyatYukleniyor && (

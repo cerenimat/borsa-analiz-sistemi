@@ -1,5 +1,6 @@
 
 import sqlite3
+import json
 from forecasting.predict import predict_next_day
 from datetime import date
 from pathlib import Path
@@ -13,6 +14,8 @@ PROJE_KLASORU = Path(__file__).resolve().parent.parent
 
 # Veritabanının konumunu belirliyoruz.
 VERITABANI = PROJE_KLASORU / "data" / "borsa.db"
+
+MODELLER_KLASORU = PROJE_KLASORU / "models"
 
 
 @app.get("/")
@@ -270,5 +273,67 @@ def duygu_dagilimi(
         "model": "BERTurk",
         "dagilim": dagilim
     }
+
+@app.get("/model-performansi/{sembol}")
+def model_performansi(sembol: str):
+    sembol = sembol.upper()
+
+    if not sembol.isascii() or not sembol.isalnum():
+        raise HTTPException(
+            status_code=400,
+            detail="Geçersiz hisse sembolü."
+        )
+
+    dosya_yolu = MODELLER_KLASORU / sembol / "metrics.json"
+
+    if not dosya_yolu.is_file():
+        raise HTTPException(
+            status_code=404,
+            detail="Bu hisse için model performans verisi bulunamadı."
+        )
+
+    try:
+        with open(dosya_yolu, "r", encoding="utf-8") as dosya:
+            performans = json.load(dosya)
+
+    except (OSError, ValueError):
+        raise HTTPException(
+            status_code=500,
+            detail="Model performans verisi okunamadı."
+        )
+
+    return performans
+
+@app.get("/test-tahminleri/{sembol}")
+def test_tahminleri(sembol: str):
+    sembol = sembol.upper()
+
+    if not sembol.isascii() or not sembol.isalnum():
+        raise HTTPException(
+            status_code=400,
+            detail="Geçersiz hisse sembolü."
+        )
+
+    dosya_yolu = (
+        MODELLER_KLASORU / sembol / "test_predictions.json"
+    )
+
+    if not dosya_yolu.is_file():
+        raise HTTPException(
+            status_code=404,
+            detail="Bu hisse için test tahminleri bulunamadı."
+        )
+
+    try:
+        with open(dosya_yolu, "r", encoding="utf-8") as dosya:
+            test_verileri = json.load(dosya)
+
+    except (OSError, ValueError):
+        raise HTTPException(
+            status_code=500,
+            detail="Test tahminleri okunamadı."
+        )
+
+    return test_verileri
 
 
