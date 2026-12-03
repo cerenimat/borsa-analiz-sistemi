@@ -2,6 +2,10 @@
 import sqlite3
 import json
 from forecasting.predict import predict_next_day
+from web.teknik_gostergeler import (
+    hareketli_ortalama_hesapla,
+    rsi_hesapla
+)
 from datetime import date
 from pathlib import Path
 
@@ -34,7 +38,7 @@ def hisse_fiyatlari(
             status_code=400,
             detail="Başlangıç tarihi bitiş tarihinden sonra olamaz."
         )
-    
+
     # Veritabanını salt okunur modda açıyoruz.
     with sqlite3.connect(
         f"{VERITABANI.as_uri()}?mode=ro",
@@ -42,25 +46,16 @@ def hisse_fiyatlari(
     ) as db:
         db.row_factory = sqlite3.Row
 
-
+        # Teknik göstergeler için tüm geçmiş fiyatları alıyoruz.
         veriler = db.execute(
             """
             SELECT date, close, volume
             FROM prices
             WHERE symbol = ?
-              AND (? IS NULL OR date >= ?)
-              AND (? IS NULL OR date <= ?)
             ORDER BY date ASC
             """,
-        (
-            sembol.upper(),
-            start.isoformat() if start else None,
-            start.isoformat() if start else None,
-            end.isoformat() if end else None,
-            end.isoformat() if end else None
-        )
+            (sembol.upper(),)
         ).fetchall()
-
 
     if not veriler:
         raise HTTPException(
@@ -68,9 +63,50 @@ def hisse_fiyatlari(
             detail="Bu hisse için fiyat verisi bulunamadı."
         )
 
+    # Kapanış fiyatlarını ayrı bir listeye alıyoruz.
+    kapanis_fiyatlari = [
+        satir["close"] for satir in veriler
+    ]
+
+    # Teknik göstergeleri hesaplıyoruz.
+    ma20 = hareketli_ortalama_hesapla(kapanis_fiyatlari, 20)
+    ma50 = hareketli_ortalama_hesapla(kapanis_fiyatlari, 50)
+    rsi14 = rsi_hesapla(kapanis_fiyatlari, 14)
+
+    # Fiyat verilerini göstergelerle birleştiriyoruz.
+    fiyatlar = []
+
+    for i, satir in enumerate(veriler):
+        fiyat = dict(satir)
+
+        fiyat["ma20"] = ma20[i]
+        fiyat["ma50"] = ma50[i]
+        fiyat["rsi14"] = rsi14[i]
+
+        fiyatlar.append(fiyat)
+
+    # Tarih filtresini hesaplamalardan sonra uyguluyoruz.
+    if start:
+        fiyatlar = [
+            fiyat for fiyat in fiyatlar
+            if fiyat["date"] >= start.isoformat()
+        ]
+
+    if end:
+        fiyatlar = [
+            fiyat for fiyat in fiyatlar
+            if fiyat["date"] <= end.isoformat()
+        ]
+
+    if not fiyatlar:
+        raise HTTPException(
+            status_code=404,
+            detail="Bu hisse için fiyat verisi bulunamadı."
+        )
+
     return {
         "sembol": sembol.upper(),
-        "fiyatlar": [dict(satir) for satir in veriler]
+        "fiyatlar": fiyatlar
     }
 
 
