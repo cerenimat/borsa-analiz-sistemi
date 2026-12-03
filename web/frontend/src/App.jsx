@@ -592,14 +592,15 @@ function App() {
 
 
   return (
-    <div>
+    <div className="uygulama">
+      <header className="ust-bar"><div className="marka">
       <h1>Borsa Analiz Sistemi</h1>
 
       <p>
         Yapay zeka destekli borsa ve finansal piyasa analiz sistemi
       </p>
 
-      <nav className="sayfa-navigasyonu">
+      </div><nav className="sayfa-navigasyonu">
         <button
           type="button"
           className={aktifSayfa === 'ana' ? 'aktif' : ''}
@@ -617,14 +618,13 @@ function App() {
         </button>
       </nav>
 
-      {aktifSayfa === 'hakkinda' && <Hakkinda />}
+      </header>
+      {aktifSayfa === 'hakkinda' && <main className="hakkinda-alani"><Hakkinda /></main>}
 
       {aktifSayfa === 'ana' && (
-        <>
-
-          <h2>Hisse Secimi</h2>
-
-          {hata && <p style={{ color: 'red' }}>{hata}</p>}
+        <div className="calisma-alani">
+          <aside className="hisse-paneli">
+          <h2>BIST 50</h2>
 
 
           <HisseSecimi
@@ -635,6 +635,9 @@ function App() {
 
 
 
+          </aside>
+          <main className="analiz-alani">
+          {hata && <p className="hata-mesaji" role="alert">{hata}</p>}
           {!seciliHisse && (
             <PiyasaDuyguOzeti
               piyasaOzeti={piyasaOzeti}
@@ -652,8 +655,9 @@ function App() {
 
 
           {seciliHisse && (
-            <div>
-              <h2>{seciliHisse} Fiyat Bilgileri</h2>
+            <div className="hisse-analizi">
+              <div className="hisse-baslik"><div><h2>{seciliHisse}</h2><p>{hisseler.find(h => h.symbol === seciliHisse)?.name}</p></div>
+              {!fiyatYukleniyor && fiyatlar.length > 0 && <div className="son-fiyat"><small>Seçili dönemin son kapanışı · {fiyatlar.at(-1).date}</small><strong>{fiyatlar.at(-1).close.toLocaleString('tr-TR', {minimumFractionDigits: 2, maximumFractionDigits: 2})} TL</strong></div>}</div>
 
               <TarihFiltresi
                 baslangicTarihi={baslangicTarihi}
@@ -731,7 +735,7 @@ function App() {
 
               {aktifSekme === 'duygu' && (
                 <>
-                  <div>
+                  <div className="analiz-paneli">
                     <h2>Duygu Analizi</h2>
 
                     {duyguYukleniyor && (
@@ -797,7 +801,7 @@ function App() {
                       )}
                   </div>
 
-                  <div>
+                  <div className="analiz-paneli">
                     <h2>Fiyat ve Duygu Analizi Karşılaştırması</h2>
 
                     {(fiyatYukleniyor || duyguYukleniyor) && (
@@ -918,7 +922,7 @@ function App() {
                       )}
                   </div>
 
-                  <div>
+                  <div className="analiz-paneli">
                     <h2>Duygu Dağılımı</h2>
 
                     {dagilimYukleniyor && (
@@ -1026,7 +1030,7 @@ function App() {
                     )}
                   </div>
 
-                  <div>
+                  <div className="analiz-paneli">
                     <h2>Haber ve Yorumlar</h2>
 
                     {icerikYukleniyor && (
@@ -1129,7 +1133,7 @@ function App() {
 
               {aktifSekme === 'tahmin' && (
 
-                <div>
+                <div className="analiz-paneli">
                   <h2>Yapay Zekâ Tahminleri</h2>
 
                   {tahminYukleniyor && (
@@ -1146,7 +1150,7 @@ function App() {
                       <p>Bir sonraki işlem günü için tahminler:</p>
 
                       {tahmin.tahminler.map((model) => (
-                        <div key={model.model}>
+                        <div className="tahmin-karti" key={model.model}>
                           <h3>{model.model}</h3>
 
                           <p>
@@ -1441,7 +1445,7 @@ function App() {
                                         color: '#166534'
                                       }}>
                                         <strong>{karisiklikMatrisi.tn}</strong>
-                                        <p>Doğru pozitif (TN)</p>
+                                        <p>Doğru negatif (TN)</p>
                                       </td>
 
                                       <td style={{
@@ -1628,12 +1632,12 @@ function App() {
               )}
 
               {aktifSekme === 'genel' && !fiyatYukleniyor && fiyatlar.length > 0 && (
-                <table>
+                <div className="fiyat-tablosu"><table>
                   <thead>
                     <tr>
                       <th>Tarih</th>
-                      <th>Kapanis Fiyati (TL)</th>
-                      <th>Islem Hacmi (Adet)</th>
+                      <th>Kapanış Fiyatı (TL)</th>
+                      <th>İşlem Hacmi (Adet)</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -1645,12 +1649,14 @@ function App() {
                       </tr>
                     ))}
                   </tbody>
-                </table>
+                </table></div>
               )}
             </div>
           )}
 
-        </>
+          <footer className="yatirim-uyarisi">Bu bilgiler yatırım tavsiyesi değildir. Veriler son kayıtlı işlem gününe aittir; canlı fiyat akışı değildir.</footer>
+          </main>
+        </div>
       )}
 
     </div>
