@@ -110,6 +110,28 @@ def hisse_fiyatlari(
     }
 
 
+@app.get("/veri-durumu/{sembol}")
+def veri_durumu(sembol: str):
+    from contextlib import closing
+
+    with closing(sqlite3.connect(
+        f"{VERITABANI.as_uri()}?mode=ro", uri=True
+    )) as db:
+        son_gun = db.execute(
+            "SELECT MAX(date) FROM prices WHERE symbol = ?",
+            (sembol.upper(),)
+        ).fetchone()[0]
+        guncelleme = db.execute(
+            """SELECT run_at FROM update_log
+               WHERE symbol = ? AND source = 'yfinance'
+                 AND status = 'success'
+               ORDER BY datetime(run_at) DESC, id DESC LIMIT 1""",
+            (sembol.upper(),)
+        ).fetchone()
+    return {"sembol": sembol.upper(), "son_islem_gunu": son_gun,
+            "son_guncelleme": guncelleme[0] if guncelleme else None}
+
+
 @app.get("/hisseler")
 def hisseleri_listele():
     with sqlite3.connect(
@@ -201,7 +223,12 @@ def icerikleri_getir(
 
     sorgu = """
         SELECT c.id, c.published_at, c.type, c.source,
-               c.title, c.text, c.url, c.trading_date,
+               c.title,
+               CASE WHEN length(c.text) > 300
+                    THEN substr(c.text, 1, 297) || '...'
+                    ELSE c.text END AS text,
+               CASE WHEN c.type = 'comment' THEN NULL
+                    ELSE c.url END AS url, c.trading_date,
                s.label, s.score
         FROM contents c
         JOIN content_symbols cs ON cs.content_id = c.id

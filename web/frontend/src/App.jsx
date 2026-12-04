@@ -58,6 +58,26 @@ function App() {
   const [fiyatYukleniyor, setFiyatYukleniyor] = useState(false)
   const [baslangicTarihi, setBaslangicTarihi] = useState('')
   const [bitisTarihi, setBitisTarihi] = useState('')
+  const [veriDurumu, setVeriDurumu] = useState(null)
+  const [bosDonem, setBosDonem] = useState(false)
+  const [grafikAraligi, setGrafikAraligi] = useState(null)
+  useEffect(() => {
+    if (!seciliHisse) return
+    const controller = new AbortController()
+    fetch(`/api/veri-durumu/${seciliHisse}`, {signal: controller.signal})
+      .then(r => { if (!r.ok) throw new Error('Veri durumu alınamadı'); return r.json() })
+      .then(v => { if (!controller.signal.aborted) setVeriDurumu(v) })
+      .catch(() => { if (!controller.signal.aborted) setVeriDurumu(null) })
+    return () => controller.abort()
+  }, [seciliHisse])
+  const hisseDurumu = veriDurumu?.sembol === seciliHisse ? veriDurumu : null
+  useEffect(() => { setGrafikAraligi(null) }, [seciliHisse, baslangicTarihi, bitisTarihi])
+  function grafikDegisti(e) {
+    if (e['xaxis.autorange'] === true) setGrafikAraligi(null)
+    else if (Array.isArray(e['xaxis.range'])) setGrafikAraligi(e['xaxis.range'])
+    else if (e['xaxis.range[0]'] != null && e['xaxis.range[1]'] != null)
+      setGrafikAraligi([e['xaxis.range[0]'], e['xaxis.range[1]']])
+  }
   const [tahmin, setTahmin] = useState(null)
   const [tahminYukleniyor, setTahminYukleniyor] = useState(false)
   const [tahminHata, setTahminHata] = useState('')
@@ -151,6 +171,7 @@ function App() {
       return
     }
 
+    setBosDonem(false)
     setFiyatYukleniyor(true)
     setFiyatlar([])
     setHata('')
@@ -174,6 +195,7 @@ function App() {
 
       .then(async (cevap) => {
         if (!cevap.ok) {
+          if (!controller.signal.aborted) setBosDonem(cevap.status === 404)
           const hataVerisi = await cevap.json().catch(() => ({}))
 
           throw new Error(
@@ -678,8 +700,8 @@ function App() {
           </aside>
           <main className="analiz-alani">
           {hisseListeHata && <p className="hata-mesaji" role="alert">{hisseListeHata}</p>}
-          {hata && <p className="hata-mesaji" role="alert">{hata} Tarih aralığını değiştirerek tekrar deneyebilirsiniz.</p>}
-          <div className="veri-durumu" role="status"><ArayuzIkonu ad="calendar" /> Son kayıtlı piyasa işlem günü: {piyasaOzeti?.son_islem_gunu || 'Henüz doğrulanamadı'}. Veriler canlı değildir.</div>
+          {hata && <p className="hata-mesaji" role="alert">{hata} Tarih aralığını değiştirerek tekrar deneyebilirsiniz. {bosDonem && hisseDurumu?.son_islem_gunu && <button type="button" onClick={() => {setBaslangicTarihi(hisseDurumu.son_islem_gunu); setBitisTarihi(hisseDurumu.son_islem_gunu)}}>Son kayıtlı verileri göster</button>}</p>}
+          <div className="veri-durumu" role="status"><ArayuzIkonu ad="calendar" /> {seciliHisse ? `Son kayıtlı hisse işlem günü: ${hisseDurumu?.son_islem_gunu || 'Henüz doğrulanamadı'}. Son başarılı fiyat güncellemesi: ${hisseDurumu?.son_guncelleme ? new Date(hisseDurumu.son_guncelleme).toLocaleString('tr-TR', {timeZone:'Europe/Istanbul'}) : 'Bilinmiyor'}.` : `Son kayıtlı piyasa işlem günü: ${piyasaOzeti?.son_islem_gunu || 'Henüz doğrulanamadı'}.`} Veriler canlı değildir; güncel piyasayı yansıtmayabilir.</div>
           {!seciliHisse && (
             <PiyasaDuyguOzeti
               piyasaOzeti={piyasaOzeti}
@@ -706,7 +728,7 @@ function App() {
                 setBaslangicTarihi={setBaslangicTarihi}
                 bitisTarihi={bitisTarihi}
                 setBitisTarihi={setBitisTarihi}
-                sonIslemGunu={piyasaOzeti?.son_islem_gunu}
+                sonIslemGunu={hisseDurumu?.son_islem_gunu}
               />
 
               <nav className="sekme-menusu">
@@ -752,6 +774,8 @@ function App() {
 
               {aktifSekme === 'genel' && !fiyatYukleniyor && fiyatlar.length > 0 && (
                 <div className="grafik-karti"><FiyatGrafigi
+                  grafikAraligi={grafikAraligi}
+                  grafikDegisti={grafikDegisti}
                   fiyatlar={fiyatlar}
                   seciliHisse={seciliHisse}
                   ma20Goster={ma20Goster}
@@ -770,6 +794,8 @@ function App() {
 
               {aktifSekme === 'genel' && !fiyatYukleniyor && fiyatlar.length > 0 && (
                 <div className="grafik-karti"><HacimGrafigi
+                  grafikAraligi={grafikAraligi}
+                  grafikDegisti={grafikDegisti}
                   fiyatlar={fiyatlar}
                   seciliHisse={seciliHisse}
                 /></div>
