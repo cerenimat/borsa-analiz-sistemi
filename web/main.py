@@ -1,6 +1,6 @@
-
 import sqlite3
 import json
+from contextlib import contextmanager
 from forecasting.predict import predict_next_day
 from web.teknik_gostergeler import (
     hareketli_ortalama_hesapla,
@@ -22,6 +22,20 @@ VERITABANI = PROJE_KLASORU / "data" / "borsa.db"
 MODELLER_KLASORU = PROJE_KLASORU / "models"
 
 
+@contextmanager
+def veritabani_baglantisi():
+    """Salt okunur SQLite bağlantısı açar ve kullanım sonunda kapatır."""
+    db = sqlite3.connect(
+        f"{VERITABANI.as_uri()}?mode=ro",
+        uri=True
+    )
+    try:
+        db.row_factory = sqlite3.Row
+        yield db
+    finally:
+        db.close()
+
+
 @app.get("/")
 def ana_sayfa():
     return {"mesaj": "Borsa Analiz Sistemi API çalışıyor"}
@@ -40,11 +54,7 @@ def hisse_fiyatlari(
         )
 
     # Veritabanını salt okunur modda açıyoruz.
-    with sqlite3.connect(
-        f"{VERITABANI.as_uri()}?mode=ro",
-        uri=True
-    ) as db:
-        db.row_factory = sqlite3.Row
+    with veritabani_baglantisi() as db:
 
         # Teknik göstergeler için tüm geçmiş fiyatları alıyoruz.
         veriler = db.execute(
@@ -112,11 +122,7 @@ def hisse_fiyatlari(
 
 @app.get("/veri-durumu/{sembol}")
 def veri_durumu(sembol: str):
-    from contextlib import closing
-
-    with closing(sqlite3.connect(
-        f"{VERITABANI.as_uri()}?mode=ro", uri=True
-    )) as db:
+    with veritabani_baglantisi() as db:
         son_gun = db.execute(
             "SELECT MAX(date) FROM prices WHERE symbol = ?",
             (sembol.upper(),)
@@ -134,11 +140,7 @@ def veri_durumu(sembol: str):
 
 @app.get("/hisseler")
 def hisseleri_listele():
-    with sqlite3.connect(
-        f"{VERITABANI.as_uri()}?mode=ro",
-        uri=True
-    ) as db:
-        db.row_factory = sqlite3.Row
+    with veritabani_baglantisi() as db:
 
         hisseler = db.execute(
             """
@@ -196,11 +198,7 @@ def duygu_analizi(
 
     sorgu += " ORDER BY trading_date ASC"
 
-    with sqlite3.connect(
-        f"file:{VERITABANI.as_posix()}?mode=ro",
-        uri=True
-    ) as conn:
-        conn.row_factory = sqlite3.Row
+    with veritabani_baglantisi() as conn:
         sonuclar = conn.execute(sorgu, parametreler).fetchall()
 
     return {
@@ -250,11 +248,7 @@ def icerikleri_getir(
 
     sorgu += " ORDER BY c.published_at DESC LIMIT 50"
 
-    with sqlite3.connect(
-        f"file:{VERITABANI.as_posix()}?mode=ro",
-        uri=True
-    ) as conn:
-        conn.row_factory = sqlite3.Row
+    with veritabani_baglantisi() as conn:
         sonuclar = conn.execute(
             sorgu, parametreler
         ).fetchall()
@@ -306,11 +300,7 @@ def duygu_dagilimi(
 
     sorgu += " GROUP BY tur, s.label"
 
-    with sqlite3.connect(
-        f"file:{VERITABANI.as_posix()}?mode=ro",
-        uri=True
-    ) as conn:
-        conn.row_factory = sqlite3.Row
+    with veritabani_baglantisi() as conn:
         sonuclar = conn.execute(
             sorgu, parametreler
         ).fetchall()
@@ -401,12 +391,7 @@ def test_tahminleri(sembol: str):
 
 @app.get("/piyasa-duygu-ozeti")
 def piyasa_duygu_ozeti():
-    with sqlite3.connect(
-        f"file:{VERITABANI}?mode=ro",
-        uri=True
-    ) as conn:
-
-        conn.row_factory = sqlite3.Row
+    with veritabani_baglantisi() as conn:
 
         son_islem_gunu = conn.execute(
             "SELECT MAX(date) FROM prices"
@@ -447,5 +432,3 @@ def piyasa_duygu_ozeti():
         "model": "BERTurk",
         "hisseler": [dict(satir) for satir in satirlar]
     }
-
-

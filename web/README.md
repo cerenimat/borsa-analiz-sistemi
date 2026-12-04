@@ -399,4 +399,61 @@ Veri toplama aşamasındaki gizlilik koşulları ve kaynakların kullanım izinl
 - Firefox uyumluluğu henüz doğrulanmamıştır.
 - Geçmiş performans gelecekteki performansı garanti etmez.
 
+## 13. Kod İncelemesi Sonrası Düzenlemeler
+
+### 13.1. Veritabanı Bağlantı Yönetimi
+
+Ekip içi kod incelemesi sonucunda SQLite bağlantı yönetimi iyileştirilmiştir.
+
+- Veritabanı bağlantıları `veritabani_baglantisi()` isimli ortak yardımcı fonksiyonda birleştirilmiştir.
+- Veritabanı URI oluşturma yöntemi standartlaştırılmıştır.
+- Salt okunur bağlantı özelliği korunmuştur.
+- Bağlantıların normal işlem ve hata durumlarında kapatılması `contextmanager` ve `try/finally` yapılarıyla güvence altına alınmıştır.
+- SQLite kullanan yedi API endpoint'i ortak bağlantı yapısına geçirilmiştir.
+
+SQL sorgularında, finansal hesaplamalarda, tahmin algoritmalarında ve API yanıt yapılarında değişiklik yapılmamıştır.
+
+### 13.2. Regresyon ve Güvenlik Testleri
+
+Test tarihi: 04.12.2026
+
+| Test paketi | Başarılı | Toplam |
+|---|---:|---:|
+| API regresyon testi | 10 | 10 |
+| Bağlantı kapatma testi | 3 | 3 |
+| Salt okunur bağlantı testi | 3 | 3 |
+| Veri doğruluğu ve hata senaryoları | 7 | 7 |
+| Arayüz regresyon testi | 7 | 7 |
+| **Toplam** | **30** | **30** |
+
+Salt okunur bağlantı testi geçici bir SQLite veritabanı üzerinde gerçekleştirilmiştir. Gerçek proje veritabanında yazma işlemi yapılmamıştır.
+
+Sıralı API testlerinde ortalama yanıt süresi 208,5 ms, maksimum yanıt süresi 567 ms olarak ölçülmüştür. On isteğin tamamı 2000 ms hedefini karşılamıştır.
+
+### 13.3. Eş Zamanlı Performans Testleri
+
+Beş kullanıcıyı temsil eden THYAO, ASELS, AKBNK, BIMAS ve SISE hisseleri için kullanıcı başına yedi API isteği olmak üzere toplam 35 istek gönderilmiştir.
+
+| Ölçüm | Düzenleme öncesi | Bariyerli test | Son test |
+|---|---:|---:|---:|
+| HTTP 200 başarısı | 35/35 | 35/35 | 35/35 |
+| 2000 ms hedefi | 30/35 | 25/35 | 34/35 |
+| Ortalama süre (ms) | 1086,6 | 1522,6 | 664,4 |
+| Maksimum süre (ms) | 2680,4 | 2986,8 | 2097,3 |
+
+Bariyerli testte 35 isteğin aynı anda başlatılması hedeflenmiştir. Son testte ise beş kullanıcı grubu ve kullanıcı başına yedi paralel istek kullanılmıştır.
+
+Bariyerli testte beş tahmin ve beş içerik isteği 2000 ms hedefini aşmıştır. Son testte yalnızca AKBNK tahmin isteği 2097,3 ms ile hedefi aşmıştır.
+
+Test yöntemleri ve çalışma koşulları tamamen aynı olmadığından ölçülen performans farkları doğrudan bağlantı yönetimi değişikliğine bağlanamaz. Testler gerçek tarayıcı kullanıcıları yerine eş zamanlı API isteklerini simüle etmektedir.
+
+### 13.4. Gelecekteki Performans İyileştirmeleri
+
+- Eğitilmiş modellerin bellekte önbelleğe alınmasının değerlendirilmesi.
+- Model yükleme ve tahmin sürelerinin ayrı ayrı ölçülmesi.
+- İçerik sorgularının ve veritabanı indekslerinin performans açısından incelenmesi.
+- Kontrollü ve tekrarlanabilir yük testlerinin gerçekleştirilmesi.
+
+Bu iyileştirmeler ilgili modül sorumlularıyla birlikte değerlendirilecektir. Mevcut düzenleme kapsamında model önbelleklemesi veya SQL sorgu optimizasyonu yapılmamıştır.
+
 **Bu proje akademik amaçlarla geliştirilmiştir. Sunulan analiz ve tahminler yatırım tavsiyesi değildir.**
