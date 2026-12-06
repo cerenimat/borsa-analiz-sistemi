@@ -1,6 +1,6 @@
 Yapay Zekâ Destekli Borsa ve Finansal Piyasa Analiz Sistemi
 BIST 50 hisseleri için fiyat verisini, Türkçe haber ve yatırımcı yorumlarından üretilen duygu skorlarını ve makine öğrenmesi tahminlerini tek bir web arayüzünde bir araya getiren sistem.
-Doğuş Üniversitesi Yazılım Mühendisliği bitirme projesi · Danışman: Dr. Öğr. Üyesi Büşra Can
+Doğuş Üniversitesi Yazılım Mühendisliği Araştırma Projesi
 > Bu sistem deneysel bir akademik çalışmadır. Sunulan bilgiler yatırım tavsiyesi değildir. Veriler kayıtlı veri setinden gelir, canlı piyasa akışı değildir.
 Ne yapar?
 Veri toplama: BIST 50 hisselerinin 01.01.2023'ten bugüne günlük fiyatlarını yfinance'ten çeker, temizler ve ortak bir SQLite veritabanına yazar.
