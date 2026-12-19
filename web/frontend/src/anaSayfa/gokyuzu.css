@@ -1,0 +1,277 @@
+/* Ana sayfa gökyüzü sahnesi: güneş, ay, yıldızlar, bulutlar ve İstanbul silueti. */
+
+.gokyuzu {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  transition: background 1.2s ease;
+}
+
+/* Fareye göre kayan katmanlar (derinlik hissi) */
+.paralaks {
+  transition: transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+/* --- Güneş ve ay --- */
+/* Kaydırılan sarmalayıcı tüm alanı kaplamalı; yoksa transform yüzünden
+   güneş ve ay sıfır yükseklikli bir kutuya göre konumlanıp ekrandan çıkar. */
+.govde {
+  position: absolute;
+  inset: 0;
+}
+.gunes-hale,
+.gunes,
+.isinlar,
+.ay {
+  position: absolute;
+  border-radius: 50%;
+}
+
+.gunes-hale {
+  opacity: 0;
+  transform: translateY(220px) scale(0.85);
+  animation: dogus 4.5s cubic-bezier(0.2, 0.7, 0.2, 1) 0.2s forwards,
+    nefes 7s ease-in-out 4.7s infinite alternate;
+}
+
+.gunes {
+  opacity: 0;
+  transform: translateY(240px);
+  animation: dogus 4.5s cubic-bezier(0.2, 0.7, 0.2, 1) 0.2s forwards;
+}
+
+.isinlar {
+  width: 760px;
+  height: 760px;
+  margin-left: -380px;
+  -webkit-mask-image: radial-gradient(closest-side, #000 18%, transparent 72%);
+  mask-image: radial-gradient(closest-side, #000 18%, transparent 72%);
+  animation: don 140s linear infinite;
+}
+
+.ay {
+  width: 104px;
+  height: 104px;
+  margin-left: -52px;
+  background:
+    radial-gradient(circle at 62% 38%, rgba(100, 116, 139, 0.35) 0 7%, transparent 8%),
+    radial-gradient(circle at 40% 62%, rgba(100, 116, 139, 0.3) 0 10%, transparent 11%),
+    radial-gradient(circle at 68% 70%, rgba(100, 116, 139, 0.25) 0 5%, transparent 6%),
+    radial-gradient(circle at 35% 32%, #f8fafc, #cbd5e1 55%, #64748b);
+  box-shadow: inset -30px -10px 34px rgba(4, 9, 20, 0.88), 0 0 50px rgba(226, 232, 240, 0.28);
+  opacity: 0;
+  transform: translateY(200px);
+  animation: dogus 4.5s cubic-bezier(0.2, 0.7, 0.2, 1) 0.2s forwards;
+}
+
+@keyframes dogus {
+  to { opacity: 1; transform: none; }
+}
+@keyframes nefes {
+  from { opacity: 1; transform: scale(1); }
+  to { opacity: 0.8; transform: scale(1.06); }
+}
+@keyframes don {
+  to { transform: rotate(360deg); }
+}
+
+/* --- Yıldızlar (gece) --- */
+.yildizlar {
+  position: absolute;
+  inset: 0 0 40% 0;
+  opacity: 0;
+  background-image:
+    radial-gradient(1.5px 1.5px at 8% 18%, #fff, transparent),
+    radial-gradient(1px 1px at 17% 42%, #dbeafe, transparent),
+    radial-gradient(1.5px 1.5px at 26% 12%, #fff, transparent),
+    radial-gradient(1px 1px at 34% 30%, #e2e8f0, transparent),
+    radial-gradient(1px 1px at 47% 8%, #fff, transparent),
+    radial-gradient(1.5px 1.5px at 58% 26%, #dbeafe, transparent),
+    radial-gradient(1px 1px at 66% 14%, #fff, transparent),
+    radial-gradient(1px 1px at 91% 36%, #e2e8f0, transparent),
+    radial-gradient(1.5px 1.5px at 96% 10%, #fff, transparent),
+    radial-gradient(1px 1px at 4% 55%, #fff, transparent),
+    radial-gradient(1px 1px at 22% 64%, #fff, transparent),
+    radial-gradient(1px 1px at 52% 46%, #fff, transparent),
+    radial-gradient(1px 1px at 72% 40%, #fff, transparent),
+    radial-gradient(1px 1px at 85% 58%, #dbeafe, transparent);
+  animation: belir 3s ease 1.4s forwards, parilda 3.2s ease-in-out 4.4s infinite;
+}
+@keyframes belir {
+  to { opacity: 1; }
+}
+@keyframes parilda {
+  50% { opacity: 0.5; }
+}
+
+/* --- Bulutlar --- */
+.bulut-katmani {
+  position: absolute;
+  inset: 0 -6%;
+}
+.bulut-kay {
+  position: absolute;
+  inset: 0;
+  animation: bulut-kay 90s ease-in-out infinite alternate;
+}
+@keyframes bulut-kay {
+  from { transform: translateX(-3%); }
+  to { transform: translateX(3%); }
+}
+.bulut-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.karartma {
+  position: absolute;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.35);
+}
+
+/* --- Yağmur --- */
+.yagmur {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.yagmur-perdesi {
+  /* uzakta kayan yoğun yağmur bantları */
+  position: absolute;
+  inset: 0 -20%;
+  background: repeating-linear-gradient(98deg, rgba(148, 163, 184, 0) 0 140px, rgba(148, 163, 184, 0.16) 220px, rgba(148, 163, 184, 0) 330px);
+  filter: blur(18px);
+  animation: perde 14s linear infinite;
+}
+@keyframes perde {
+  to { transform: translateX(-330px); }
+}
+.yagmur-egim {
+  /* rüzgâr: yağmur hafif eğik yağar */
+  position: absolute;
+  inset: -8% -12% 0 -12%;
+  transform: rotate(9deg);
+}
+.damla-uzak,
+.damla-orta,
+.damla-yakin {
+  position: absolute;
+  left: 0;
+  right: 0;
+}
+.damla-uzak svg,
+.damla-orta svg,
+.damla-yakin svg {
+  display: block;
+}
+/* Her katman tam bir karo boyu kayar, böylece desen kesintisiz tekrar eder. */
+.damla-uzak { animation: dus-uzak 0.95s linear infinite; }
+.damla-orta { animation: dus-orta 0.62s linear infinite; }
+.damla-yakin { animation: dus-yakin 0.42s linear infinite; }
+@keyframes dus-uzak { to { transform: translateY(140px); } }
+@keyframes dus-orta { to { transform: translateY(220px); } }
+@keyframes dus-yakin { to { transform: translateY(320px); } }
+
+.halka {
+  /* suya düşen damlaların halkaları */
+  position: absolute;
+  border: 1px solid rgba(226, 232, 240, 0.55);
+  border-radius: 50%;
+  transform: scale(0.2);
+  opacity: 0;
+  animation: halka 1.4s ease-out infinite;
+}
+@keyframes halka {
+  0% { transform: scale(0.2); opacity: 0.9; }
+  100% { transform: scale(1); opacity: 0; }
+}
+.yagmur-sisi {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 44px;
+  height: 420px;
+  background: linear-gradient(0deg, rgba(100, 116, 139, 0.42), rgba(100, 116, 139, 0.18) 45%, transparent);
+}
+
+/* --- Martılar --- */
+.martilar {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.marti {
+  position: absolute;
+  left: 0;
+  animation: uc 46s linear infinite;
+}
+.marti svg {
+  animation: kanat 0.9s ease-in-out infinite;
+}
+@keyframes uc {
+  from { transform: translateX(-80px); }
+  to { transform: translateX(calc(100vw + 80px)); }
+}
+@keyframes kanat {
+  50% { transform: scaleY(0.55); }
+}
+
+/* --- İstanbul silueti --- */
+.siluet {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 44px; /* alttaki kayan hisse bandının yüksekliği */
+  height: 360px;
+  transition: filter 1.2s ease;
+}
+.siluet-ufuk {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 80px;
+  height: 240px;
+}
+.siluet-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.glint {
+  animation: parilti 4s ease-in-out infinite;
+}
+.yakamoz {
+  /* ayın / güneşin suda bıraktığı titrek ışık yolu */
+  animation: yakamoz 2.6s ease-in-out infinite;
+}
+@keyframes yakamoz {
+  50% { opacity: 0.25; }
+}
+@keyframes parilti {
+  50% { opacity: 0.15; }
+}
+.vapur {
+  animation: vapur 110s linear infinite;
+}
+@keyframes vapur {
+  from { transform: translateX(-120px); }
+  to { transform: translateX(1560px); }
+}
+
+/* Hareketi azaltmak isteyen kullanıcılar için tüm animasyonlar kapanır. */
+@media (prefers-reduced-motion: reduce) {
+  .gunes-hale, .gunes, .ay, .yildizlar {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+  .isinlar, .bulut-kay, .yagmur-perdesi, .damla-uzak, .damla-orta, .damla-yakin, .halka, .marti, .marti svg, .glint, .yakamoz, .vapur {
+    animation: none;
+  }
+  .marti { display: none; }
+  .paralaks { transition: none; }
+}
