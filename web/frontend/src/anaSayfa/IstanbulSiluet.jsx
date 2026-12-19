@@ -2,7 +2,7 @@
 // Kuleler gerçek binaların (Metropol İstanbul, Sapphire, İş Kuleleri, Sabancı Center…) sadeleştirilmiş
 // siluetleridir. Koordinatlar bir Python betiğiyle üretildi (1440 × 360 birimlik çizim alanı).
 // Renkler `renk` prop'undan gelir (gökyüzü durumuna göre değişir),
-// `kaydirma` ise fare hareketine göre katmanları kaydırarak derinlik hissi verir.
+// `kaydirma` ise fare hareketine göre katmanları hafifçe kaydırarak derinlik hissi verir.
 export default function IstanbulSiluet({ renk, kaydirma = { px1: 0, px2: 0, px3: 0 }, filtre = 'none' }) {
   return (
     <div className="siluet" aria-hidden="true" style={{ filter: filtre }}>
@@ -1230,144 +1230,144 @@ export default function IstanbulSiluet({ renk, kaydirma = { px1: 0, px2: 0, px3:
       <ellipse clipPath="url(#suk)" cx={renk.bodyX} cy="276" rx="200" ry="88" fill="url(#yans)" />
       <svg x={renk.bodyX} y="0" overflow="visible">
       <g fill={renk.yakamozRenk} opacity={renk.yakamozOpak}>
-      <rect className="yakamoz" style={{ animationDelay: '-1.0s' }} x="26.6" y="275" width="6.1" height="1" rx="1" />
-      <rect className="yakamoz" style={{ animationDelay: '-0.4s' }} x="4.2" y="275" width="5.7" height="1" rx="1" />
-      <rect className="yakamoz" style={{ animationDelay: '-1.6s' }} x="-0.9" y="275" width="11.2" height="1" rx="1" />
-      <rect className="yakamoz" style={{ animationDelay: '-2.1s' }} x="-10.3" y="278" width="11.6" height="1" rx="1" />
-      <rect className="yakamoz" style={{ animationDelay: '-2.1s' }} x="-17" y="278" width="11.5" height="1" rx="1" />
-      <rect className="yakamoz" style={{ animationDelay: '-0.2s' }} x="-6.2" y="278" width="8.1" height="1" rx="1" />
-      <rect className="yakamoz" style={{ animationDelay: '-2.4s' }} x="5.9" y="281" width="11.6" height="1.1" rx="1" />
-      <rect className="yakamoz" style={{ animationDelay: '-2.3s' }} x="-13.5" y="281" width="9.1" height="1.1" rx="1" />
-      <rect className="yakamoz" style={{ animationDelay: '-1.0s' }} x="7.3" y="281" width="13.4" height="1.1" rx="1" />
-      <rect className="yakamoz" style={{ animationDelay: '-2.4s' }} x="3.2" y="284" width="13.7" height="1.1" rx="1" />
-      <rect className="yakamoz" style={{ animationDelay: '-2.3s' }} x="-21.3" y="284" width="9.6" height="1.1" rx="1" />
-      <rect className="yakamoz" style={{ animationDelay: '-2.8s' }} x="-12.8" y="284" width="13.5" height="1.1" rx="1" />
-      <rect className="yakamoz" style={{ animationDelay: '-0.3s' }} x="7.6" y="284" width="6.2" height="1.1" rx="1" />
-      <rect className="yakamoz" style={{ animationDelay: '-0.1s' }} x="-13.1" y="287" width="10.7" height="1.2" rx="1" />
-      <rect className="yakamoz" style={{ animationDelay: '-0.7s' }} x="-17.9" y="287" width="8" height="1.2" rx="1" />
-      <rect className="yakamoz" style={{ animationDelay: '-0.3s' }} x="-43.6" y="287" width="8.4" height="1.2" rx="1" />
-      <rect className="yakamoz" style={{ animationDelay: '-3.0s' }} x="-36" y="290" width="8.7" height="1.2" rx="1" />
-      <rect className="yakamoz" style={{ animationDelay: '-1.7s' }} x="29.3" y="290" width="8.9" height="1.2" rx="1" />
-      <rect className="yakamoz" style={{ animationDelay: '-0.4s' }} x="17.5" y="290" width="12.9" height="1.2" rx="1" />
-      <rect className="yakamoz" style={{ animationDelay: '-0.8s' }} x="-11.1" y="293" width="12.8" height="1.3" rx="1" />
-      <rect className="yakamoz" style={{ animationDelay: '-3.0s' }} x="17" y="293" width="16.8" height="1.3" rx="1" />
-      <rect className="yakamoz" style={{ animationDelay: '-1.4s' }} x="-3.3" y="296" width="16" height="1.3" rx="1" />
-      <rect className="yakamoz" style={{ animationDelay: '-0.2s' }} x="-31.1" y="296" width="16.4" height="1.3" rx="1" />
-      <rect className="yakamoz" style={{ animationDelay: '-2.0s' }} x="-20.9" y="296" width="17.7" height="1.3" rx="1" />
-      <rect className="yakamoz" style={{ animationDelay: '-0.3s' }} x="-4.2" y="299" width="8" height="1.4" rx="1" />
-      <rect className="yakamoz" style={{ animationDelay: '-1.3s' }} x="19" y="299" width="20.1" height="1.4" rx="1" />
-      <rect className="yakamoz" style={{ animationDelay: '-0.1s' }} x="-7.8" y="299" width="15.2" height="1.4" rx="1" />
-      <rect className="yakamoz" style={{ animationDelay: '-2.4s' }} x="6.9" y="302" width="14.3" height="1.4" rx="1" />
-      <rect className="yakamoz" style={{ animationDelay: '-2.4s' }} x="4.1" y="302" width="11.1" height="1.4" rx="1" />
-      <rect className="yakamoz" style={{ animationDelay: '-0.4s' }} x="-25.5" y="302" width="8.4" height="1.4" rx="1" />
-      <rect className="yakamoz" style={{ animationDelay: '-2.1s' }} x="-9.7" y="302" width="8" height="1.4" rx="1" />
-      <rect className="yakamoz" style={{ animationDelay: '-2.1s' }} x="-9.3" y="305" width="12" height="1.5" rx="1" />
-      <rect className="yakamoz" style={{ animationDelay: '-0.2s' }} x="-49.8" y="305" width="11.3" height="1.5" rx="1" />
-      <rect className="yakamoz" style={{ animationDelay: '-1.7s' }} x="37.8" y="305" width="19.7" height="1.5" rx="1" />
-      <rect className="yakamoz" style={{ animationDelay: '-1.6s' }} x="16.4" y="308" width="14.9" height="1.6" rx="1" />
-      <rect className="yakamoz" style={{ animationDelay: '-2.9s' }} x="27.1" y="308" width="14.9" height="1.6" rx="1" />
-      <rect className="yakamoz" style={{ animationDelay: '-0.3s' }} x="32.1" y="308" width="10.8" height="1.6" rx="1" />
-      <rect className="yakamoz" style={{ animationDelay: '-2.9s' }} x="-31.3" y="311" width="12.9" height="1.6" rx="1" />
-      <rect className="yakamoz" style={{ animationDelay: '-0.5s' }} x="14" y="311" width="20.8" height="1.6" rx="1" />
-      <rect className="yakamoz" style={{ animationDelay: '-1.7s' }} x="-46.4" y="311" width="17.7" height="1.6" rx="1" />
-      <rect className="yakamoz" style={{ animationDelay: '-2.0s' }} x="-39.9" y="311" width="11.5" height="1.6" rx="1" />
-      <rect className="yakamoz" style={{ animationDelay: '-1.5s' }} x="26.3" y="314" width="10.9" height="1.7" rx="1" />
-      <rect className="yakamoz" style={{ animationDelay: '-2.0s' }} x="-27.5" y="314" width="12.4" height="1.7" rx="1" />
-      <rect className="yakamoz" style={{ animationDelay: '-2.5s' }} x="-25.4" y="317" width="18" height="1.7" rx="1" />
-      <rect className="yakamoz" style={{ animationDelay: '-2.8s' }} x="-17.5" y="317" width="13.6" height="1.7" rx="1" />
-      <rect className="yakamoz" style={{ animationDelay: '-2.2s' }} x="-92.5" y="317" width="22.9" height="1.7" rx="1" />
-      <rect className="yakamoz" style={{ animationDelay: '-1.1s' }} x="-59.6" y="317" width="18.5" height="1.7" rx="1" />
-      <rect className="yakamoz" style={{ animationDelay: '-0.3s' }} x="-24.9" y="320" width="25.7" height="1.8" rx="1" />
-      <rect className="yakamoz" style={{ animationDelay: '-0.3s' }} x="-21" y="320" width="21.3" height="1.8" rx="1" />
-      <rect className="yakamoz" style={{ animationDelay: '-1.2s' }} x="-13.1" y="320" width="18.9" height="1.8" rx="1" />
-      <rect className="yakamoz" style={{ animationDelay: '-1.4s' }} x="-23.2" y="323" width="14.8" height="1.8" rx="1" />
-      <rect className="yakamoz" style={{ animationDelay: '-2.3s' }} x="52.9" y="323" width="18.8" height="1.8" rx="1" />
-      <rect className="yakamoz" style={{ animationDelay: '-2.9s' }} x="21.3" y="326" width="26" height="1.9" rx="1" />
-      <rect className="yakamoz" style={{ animationDelay: '-1.9s' }} x="-40.8" y="326" width="18.7" height="1.9" rx="1" />
-      <rect className="yakamoz" style={{ animationDelay: '-2.1s' }} x="-5.3" y="326" width="27.2" height="1.9" rx="1" />
-      <rect className="yakamoz" style={{ animationDelay: '-2.8s' }} x="3.6" y="329" width="17.1" height="1.9" rx="1" />
-      <rect className="yakamoz" style={{ animationDelay: '-0.6s' }} x="-61.1" y="329" width="14.3" height="1.9" rx="1" />
-      <rect className="yakamoz" style={{ animationDelay: '-2.5s' }} x="32.2" y="332" width="28.8" height="2" rx="1" />
-      <rect className="yakamoz" style={{ animationDelay: '-1.6s' }} x="-120.4" y="332" width="27" height="2" rx="1" />
-      <rect className="yakamoz" style={{ animationDelay: '-2.1s' }} x="30.3" y="335" width="28.1" height="2" rx="1" />
-      <rect className="yakamoz" style={{ animationDelay: '-2.7s' }} x="5.2" y="335" width="11.6" height="2" rx="1" />
-      <rect className="yakamoz" style={{ animationDelay: '-2.1s' }} x="127.8" y="335" width="25.2" height="2" rx="1" />
-      <rect className="yakamoz" style={{ animationDelay: '-1.4s' }} x="-73.8" y="335" width="30.5" height="2" rx="1" />
-      <rect className="yakamoz" style={{ animationDelay: '-1.4s' }} x="-136.8" y="338" width="34.8" height="2.1" rx="1" />
-      <rect className="yakamoz" style={{ animationDelay: '-1.6s' }} x="-87.5" y="338" width="27.1" height="2.1" rx="1" />
-      <rect className="yakamoz" style={{ animationDelay: '-2.4s' }} x="43" y="338" width="22.4" height="2.1" rx="1" />
-      <rect className="yakamoz" style={{ animationDelay: '-3.0s' }} x="-24.4" y="338" width="33.7" height="2.1" rx="1" />
-      <rect className="yakamoz" style={{ animationDelay: '-1.2s' }} x="25.4" y="341" width="35.8" height="2.2" rx="1" />
-      <rect className="yakamoz" style={{ animationDelay: '-2.7s' }} x="-3.9" y="341" width="25.2" height="2.2" rx="1" />
-      <rect className="yakamoz" style={{ animationDelay: '-0.7s' }} x="1.6" y="341" width="20.7" height="2.2" rx="1" />
-      <rect className="yakamoz" style={{ animationDelay: '-1.9s' }} x="6.7" y="344" width="19.1" height="2.2" rx="1" />
-      <rect className="yakamoz" style={{ animationDelay: '-2.8s' }} x="-101.6" y="344" width="24.6" height="2.2" rx="1" />
-      <rect className="yakamoz" style={{ animationDelay: '-0.3s' }} x="-44" y="347" width="21.2" height="2.3" rx="1" />
-      <rect className="yakamoz" style={{ animationDelay: '-2.3s' }} x="58.2" y="347" width="16.5" height="2.3" rx="1" />
-      <rect className="yakamoz" style={{ animationDelay: '-2.7s' }} x="-133" y="347" width="36.9" height="2.3" rx="1" />
-      <rect className="yakamoz" style={{ animationDelay: '-0.4s' }} x="-40.8" y="347" width="37.2" height="2.3" rx="1" />
-      <rect className="yakamoz" style={{ animationDelay: '-2.0s' }} x="7.7" y="350" width="13.7" height="2.3" rx="1" />
-      <rect className="yakamoz" style={{ animationDelay: '-2.2s' }} x="61.3" y="350" width="28.8" height="2.3" rx="1" />
-      <rect className="yakamoz" style={{ animationDelay: '-1.5s' }} x="79.6" y="350" width="24.6" height="2.3" rx="1" />
-      <rect className="yakamoz" style={{ animationDelay: '-1.5s' }} x="-75.4" y="353" width="34" height="2.4" rx="1" />
-      <rect className="yakamoz" style={{ animationDelay: '-2.4s' }} x="-28.3" y="353" width="34.2" height="2.4" rx="1" />
-      <rect className="yakamoz" style={{ animationDelay: '-2.9s' }} x="-34.2" y="353" width="16.9" height="2.4" rx="1" />
-      <rect className="yakamoz" style={{ animationDelay: '-2.4s' }} x="-41.6" y="353" width="31.2" height="2.4" rx="1" />
-      <rect className="yakamoz" style={{ animationDelay: '-2.5s' }} x="-24.7" y="356" width="15.9" height="2.4" rx="1" />
-      <rect className="yakamoz" style={{ animationDelay: '-2.9s' }} x="-85.6" y="356" width="28.9" height="2.4" rx="1" />
+      <rect x="26.6" y="275" width="6.1" height="1" rx="1" />
+      <rect x="4.2" y="275" width="5.7" height="1" rx="1" />
+      <rect x="-0.9" y="275" width="11.2" height="1" rx="1" />
+      <rect x="-10.3" y="278" width="11.6" height="1" rx="1" />
+      <rect x="-17" y="278" width="11.5" height="1" rx="1" />
+      <rect x="-6.2" y="278" width="8.1" height="1" rx="1" />
+      <rect x="5.9" y="281" width="11.6" height="1.1" rx="1" />
+      <rect x="-13.5" y="281" width="9.1" height="1.1" rx="1" />
+      <rect x="7.3" y="281" width="13.4" height="1.1" rx="1" />
+      <rect x="3.2" y="284" width="13.7" height="1.1" rx="1" />
+      <rect x="-21.3" y="284" width="9.6" height="1.1" rx="1" />
+      <rect x="-12.8" y="284" width="13.5" height="1.1" rx="1" />
+      <rect x="7.6" y="284" width="6.2" height="1.1" rx="1" />
+      <rect x="-13.1" y="287" width="10.7" height="1.2" rx="1" />
+      <rect x="-17.9" y="287" width="8" height="1.2" rx="1" />
+      <rect x="-43.6" y="287" width="8.4" height="1.2" rx="1" />
+      <rect x="-36" y="290" width="8.7" height="1.2" rx="1" />
+      <rect x="29.3" y="290" width="8.9" height="1.2" rx="1" />
+      <rect x="17.5" y="290" width="12.9" height="1.2" rx="1" />
+      <rect x="-11.1" y="293" width="12.8" height="1.3" rx="1" />
+      <rect x="17" y="293" width="16.8" height="1.3" rx="1" />
+      <rect x="-3.3" y="296" width="16" height="1.3" rx="1" />
+      <rect x="-31.1" y="296" width="16.4" height="1.3" rx="1" />
+      <rect x="-20.9" y="296" width="17.7" height="1.3" rx="1" />
+      <rect x="-4.2" y="299" width="8" height="1.4" rx="1" />
+      <rect x="19" y="299" width="20.1" height="1.4" rx="1" />
+      <rect x="-7.8" y="299" width="15.2" height="1.4" rx="1" />
+      <rect x="6.9" y="302" width="14.3" height="1.4" rx="1" />
+      <rect x="4.1" y="302" width="11.1" height="1.4" rx="1" />
+      <rect x="-25.5" y="302" width="8.4" height="1.4" rx="1" />
+      <rect x="-9.7" y="302" width="8" height="1.4" rx="1" />
+      <rect x="-9.3" y="305" width="12" height="1.5" rx="1" />
+      <rect x="-49.8" y="305" width="11.3" height="1.5" rx="1" />
+      <rect x="37.8" y="305" width="19.7" height="1.5" rx="1" />
+      <rect x="16.4" y="308" width="14.9" height="1.6" rx="1" />
+      <rect x="27.1" y="308" width="14.9" height="1.6" rx="1" />
+      <rect x="32.1" y="308" width="10.8" height="1.6" rx="1" />
+      <rect x="-31.3" y="311" width="12.9" height="1.6" rx="1" />
+      <rect x="14" y="311" width="20.8" height="1.6" rx="1" />
+      <rect x="-46.4" y="311" width="17.7" height="1.6" rx="1" />
+      <rect x="-39.9" y="311" width="11.5" height="1.6" rx="1" />
+      <rect x="26.3" y="314" width="10.9" height="1.7" rx="1" />
+      <rect x="-27.5" y="314" width="12.4" height="1.7" rx="1" />
+      <rect x="-25.4" y="317" width="18" height="1.7" rx="1" />
+      <rect x="-17.5" y="317" width="13.6" height="1.7" rx="1" />
+      <rect x="-92.5" y="317" width="22.9" height="1.7" rx="1" />
+      <rect x="-59.6" y="317" width="18.5" height="1.7" rx="1" />
+      <rect x="-24.9" y="320" width="25.7" height="1.8" rx="1" />
+      <rect x="-21" y="320" width="21.3" height="1.8" rx="1" />
+      <rect x="-13.1" y="320" width="18.9" height="1.8" rx="1" />
+      <rect x="-23.2" y="323" width="14.8" height="1.8" rx="1" />
+      <rect x="52.9" y="323" width="18.8" height="1.8" rx="1" />
+      <rect x="21.3" y="326" width="26" height="1.9" rx="1" />
+      <rect x="-40.8" y="326" width="18.7" height="1.9" rx="1" />
+      <rect x="-5.3" y="326" width="27.2" height="1.9" rx="1" />
+      <rect x="3.6" y="329" width="17.1" height="1.9" rx="1" />
+      <rect x="-61.1" y="329" width="14.3" height="1.9" rx="1" />
+      <rect x="32.2" y="332" width="28.8" height="2" rx="1" />
+      <rect x="-120.4" y="332" width="27" height="2" rx="1" />
+      <rect x="30.3" y="335" width="28.1" height="2" rx="1" />
+      <rect x="5.2" y="335" width="11.6" height="2" rx="1" />
+      <rect x="127.8" y="335" width="25.2" height="2" rx="1" />
+      <rect x="-73.8" y="335" width="30.5" height="2" rx="1" />
+      <rect x="-136.8" y="338" width="34.8" height="2.1" rx="1" />
+      <rect x="-87.5" y="338" width="27.1" height="2.1" rx="1" />
+      <rect x="43" y="338" width="22.4" height="2.1" rx="1" />
+      <rect x="-24.4" y="338" width="33.7" height="2.1" rx="1" />
+      <rect x="25.4" y="341" width="35.8" height="2.2" rx="1" />
+      <rect x="-3.9" y="341" width="25.2" height="2.2" rx="1" />
+      <rect x="1.6" y="341" width="20.7" height="2.2" rx="1" />
+      <rect x="6.7" y="344" width="19.1" height="2.2" rx="1" />
+      <rect x="-101.6" y="344" width="24.6" height="2.2" rx="1" />
+      <rect x="-44" y="347" width="21.2" height="2.3" rx="1" />
+      <rect x="58.2" y="347" width="16.5" height="2.3" rx="1" />
+      <rect x="-133" y="347" width="36.9" height="2.3" rx="1" />
+      <rect x="-40.8" y="347" width="37.2" height="2.3" rx="1" />
+      <rect x="7.7" y="350" width="13.7" height="2.3" rx="1" />
+      <rect x="61.3" y="350" width="28.8" height="2.3" rx="1" />
+      <rect x="79.6" y="350" width="24.6" height="2.3" rx="1" />
+      <rect x="-75.4" y="353" width="34" height="2.4" rx="1" />
+      <rect x="-28.3" y="353" width="34.2" height="2.4" rx="1" />
+      <rect x="-34.2" y="353" width="16.9" height="2.4" rx="1" />
+      <rect x="-41.6" y="353" width="31.2" height="2.4" rx="1" />
+      <rect x="-24.7" y="356" width="15.9" height="2.4" rx="1" />
+      <rect x="-85.6" y="356" width="28.9" height="2.4" rx="1" />
       </g>
       </svg>
       <g fill={renk.parilti}>
-      <rect className="glint" style={{ animationDelay: '-2.3s' }} x="368" y="315" width="89.3" height="1.9" />
-      <rect className="glint" style={{ animationDelay: '-1.7s' }} x="77" y="317" width="21" height="1.9" />
-      <rect className="glint" style={{ animationDelay: '-2.1s' }} x="417" y="285" width="36.5" height="1.3" />
-      <rect className="glint" style={{ animationDelay: '-2.2s' }} x="1138" y="289" width="75.7" height="1.3" />
-      <rect className="glint" style={{ animationDelay: '-3.2s' }} x="1078" y="301" width="77.1" height="1.6" />
-      <rect className="glint" style={{ animationDelay: '-1.8s' }} x="99" y="324" width="97.1" height="2" />
-      <rect className="glint" style={{ animationDelay: '-1.1s' }} x="263" y="316" width="95.3" height="1.9" />
-      <rect className="glint" style={{ animationDelay: '-1.5s' }} x="1354" y="301" width="66.8" height="1.6" />
-      <rect className="glint" style={{ animationDelay: '-3.1s' }} x="556" y="317" width="101.5" height="1.9" />
-      <rect className="glint" style={{ animationDelay: '-0.1s' }} x="254" y="290" width="28.6" height="1.4" />
-      <rect className="glint" style={{ animationDelay: '-2.5s' }} x="1196" y="295" width="31.8" height="1.5" />
-      <rect className="glint" style={{ animationDelay: '-3.1s' }} x="301" y="306" width="34.5" height="1.7" />
-      <rect className="glint" style={{ animationDelay: '-0.3s' }} x="1363" y="294" width="76.5" height="1.4" />
-      <rect className="glint" style={{ animationDelay: '-0.3s' }} x="953" y="349" width="91.3" height="2.5" />
-      <rect className="glint" style={{ animationDelay: '-1.2s' }} x="706" y="308" width="30.4" height="1.7" />
-      <rect className="glint" style={{ animationDelay: '-3.6s' }} x="883" y="287" width="35" height="1.3" />
-      <rect className="glint" style={{ animationDelay: '-1.0s' }} x="1024" y="341" width="58" height="2.4" />
-      <rect className="glint" style={{ animationDelay: '-1.4s' }} x="786" y="282" width="37.3" height="1.2" />
-      <rect className="glint" style={{ animationDelay: '-2.0s' }} x="1305" y="284" width="66" height="1.2" />
-      <rect className="glint" style={{ animationDelay: '-1.2s' }} x="1" y="289" width="24.4" height="1.3" />
-      <rect className="glint" style={{ animationDelay: '-3.8s' }} x="108" y="337" width="118.7" height="2.3" />
-      <rect className="glint" style={{ animationDelay: '-3.6s' }} x="1168" y="326" width="45.6" height="2.1" />
-      <rect className="glint" style={{ animationDelay: '-1.8s' }} x="872" y="292" width="65.3" height="1.4" />
-      <rect className="glint" style={{ animationDelay: '-0.6s' }} x="222" y="300" width="41.1" height="1.6" />
-      <rect className="glint" style={{ animationDelay: '-2.1s' }} x="1340" y="340" width="29.9" height="2.4" />
-      <rect className="glint" style={{ animationDelay: '-0.4s' }} x="444" y="292" width="44" height="1.4" />
-      <rect className="glint" style={{ animationDelay: '-2.0s' }} x="1372" y="349" width="127.9" height="2.5" />
-      <rect className="glint" style={{ animationDelay: '-1.7s' }} x="1238" y="280" width="56.7" height="1.2" />
-      <rect className="glint" style={{ animationDelay: '-3.4s' }} x="934" y="298" width="28.7" height="1.5" />
-      <rect className="glint" style={{ animationDelay: '-1.4s' }} x="861" y="345" width="62.1" height="2.5" />
-      <rect className="glint" style={{ animationDelay: '-2.3s' }} x="720" y="277" width="32.5" height="1.1" />
-      <rect className="glint" style={{ animationDelay: '-3.3s' }} x="721" y="291" width="57.9" height="1.4" />
-      <rect className="glint" style={{ animationDelay: '-3.0s' }} x="762" y="354" width="101.8" height="2.6" />
-      <rect className="glint" style={{ animationDelay: '-3.4s' }} x="161" y="302" width="75" height="1.6" />
-      <rect className="glint" style={{ animationDelay: '-2.0s' }} x="678" y="287" width="17.5" height="1.3" />
-      <rect className="glint" style={{ animationDelay: '-1.2s' }} x="432" y="328" width="34.8" height="2.1" />
-      <rect className="glint" style={{ animationDelay: '-0.7s' }} x="851" y="326" width="76" height="2.1" />
-      <rect className="glint" style={{ animationDelay: '-2.8s' }} x="788" y="325" width="79.1" height="2.1" />
-      <rect className="glint" style={{ animationDelay: '-2.0s' }} x="697" y="284" width="32.4" height="1.2" />
-      <rect className="glint" style={{ animationDelay: '-0.5s' }} x="140" y="353" width="122.2" height="2.6" />
-      <rect className="glint" style={{ animationDelay: '-3.1s' }} x="896" y="337" width="114.6" height="2.3" />
-      <rect className="glint" style={{ animationDelay: '-3.8s' }} x="1237" y="347" width="96.8" height="2.5" />
-      <rect className="glint" style={{ animationDelay: '-1.6s' }} x="739" y="354" width="33.1" height="2.6" />
-      <rect className="glint" style={{ animationDelay: '-2.4s' }} x="1076" y="304" width="88.9" height="1.6" />
-      <rect className="glint" style={{ animationDelay: '-2.4s' }} x="1140" y="345" width="113.1" height="2.5" />
-      <rect className="glint" style={{ animationDelay: '-0.6s' }} x="44" y="284" width="66" height="1.2" />
-      <rect className="glint" style={{ animationDelay: '-3.9s' }} x="1007" y="278" width="58.3" height="1.1" />
-      <rect className="glint" style={{ animationDelay: '-3.1s' }} x="1300" y="279" width="14.5" height="1.1" />
-      <rect className="glint" style={{ animationDelay: '-2.4s' }} x="64" y="277" width="35.8" height="1.1" />
-      <rect className="glint" style={{ animationDelay: '-3.0s' }} x="1379" y="282" width="16.3" height="1.2" />
+      <rect x="368" y="315" width="89.3" height="1.9" />
+      <rect x="77" y="317" width="21" height="1.9" />
+      <rect x="417" y="285" width="36.5" height="1.3" />
+      <rect x="1138" y="289" width="75.7" height="1.3" />
+      <rect x="1078" y="301" width="77.1" height="1.6" />
+      <rect x="99" y="324" width="97.1" height="2" />
+      <rect x="263" y="316" width="95.3" height="1.9" />
+      <rect x="1354" y="301" width="66.8" height="1.6" />
+      <rect x="556" y="317" width="101.5" height="1.9" />
+      <rect x="254" y="290" width="28.6" height="1.4" />
+      <rect x="1196" y="295" width="31.8" height="1.5" />
+      <rect x="301" y="306" width="34.5" height="1.7" />
+      <rect x="1363" y="294" width="76.5" height="1.4" />
+      <rect x="953" y="349" width="91.3" height="2.5" />
+      <rect x="706" y="308" width="30.4" height="1.7" />
+      <rect x="883" y="287" width="35" height="1.3" />
+      <rect x="1024" y="341" width="58" height="2.4" />
+      <rect x="786" y="282" width="37.3" height="1.2" />
+      <rect x="1305" y="284" width="66" height="1.2" />
+      <rect x="1" y="289" width="24.4" height="1.3" />
+      <rect x="108" y="337" width="118.7" height="2.3" />
+      <rect x="1168" y="326" width="45.6" height="2.1" />
+      <rect x="872" y="292" width="65.3" height="1.4" />
+      <rect x="222" y="300" width="41.1" height="1.6" />
+      <rect x="1340" y="340" width="29.9" height="2.4" />
+      <rect x="444" y="292" width="44" height="1.4" />
+      <rect x="1372" y="349" width="127.9" height="2.5" />
+      <rect x="1238" y="280" width="56.7" height="1.2" />
+      <rect x="934" y="298" width="28.7" height="1.5" />
+      <rect x="861" y="345" width="62.1" height="2.5" />
+      <rect x="720" y="277" width="32.5" height="1.1" />
+      <rect x="721" y="291" width="57.9" height="1.4" />
+      <rect x="762" y="354" width="101.8" height="2.6" />
+      <rect x="161" y="302" width="75" height="1.6" />
+      <rect x="678" y="287" width="17.5" height="1.3" />
+      <rect x="432" y="328" width="34.8" height="2.1" />
+      <rect x="851" y="326" width="76" height="2.1" />
+      <rect x="788" y="325" width="79.1" height="2.1" />
+      <rect x="697" y="284" width="32.4" height="1.2" />
+      <rect x="140" y="353" width="122.2" height="2.6" />
+      <rect x="896" y="337" width="114.6" height="2.3" />
+      <rect x="1237" y="347" width="96.8" height="2.5" />
+      <rect x="739" y="354" width="33.1" height="2.6" />
+      <rect x="1076" y="304" width="88.9" height="1.6" />
+      <rect x="1140" y="345" width="113.1" height="2.5" />
+      <rect x="44" y="284" width="66" height="1.2" />
+      <rect x="1007" y="278" width="58.3" height="1.1" />
+      <rect x="1300" y="279" width="14.5" height="1.1" />
+      <rect x="64" y="277" width="35.8" height="1.1" />
+      <rect x="1379" y="282" width="16.3" height="1.2" />
       </g>
       <g style={{ transform: `translateX(${kaydirma.px3}px)` }} className="paralaks">
       <g fill="url(#g3)">
@@ -1485,23 +1485,6 @@ export default function IstanbulSiluet({ renk, kaydirma = { px1: 0, px2: 0, px3:
       <rect x="1328" y="258" width="2.4" height="3" />
       <rect x="1407" y="265" width="2.4" height="3" />
       <rect x="1434" y="267" width="2.4" height="3" />
-      </g>
-      </g>
-      <g className="vapur">
-      <g transform="translate(0,300)">
-      <path d="M0,10 L8,20 L86,20 L94,8 Z" fill={renk.sil3} />
-      <rect x="14" y="0" width="64" height="10" fill={renk.vapurGovde} />
-      <rect x="22" y="-7" width="44" height="7" fill={renk.vapurGovde} />
-      <rect x="40" y="-17" width="7" height="10" fill={renk.sil3} />
-      <rect x="18" y="3" width="4" height="3.5" fill={renk.pencere} />
-      <rect x="26" y="3" width="4" height="3.5" fill={renk.pencere} />
-      <rect x="34" y="3" width="4" height="3.5" fill={renk.pencere} />
-      <rect x="42" y="3" width="4" height="3.5" fill={renk.pencere} />
-      <rect x="50" y="3" width="4" height="3.5" fill={renk.pencere} />
-      <rect x="58" y="3" width="4" height="3.5" fill={renk.pencere} />
-      <rect x="66" y="3" width="4" height="3.5" fill={renk.pencere} />
-      <rect x="74" y="3" width="4" height="3.5" fill={renk.pencere} />
-      <path d="M-60,22 Q-30,19 0,21" stroke={renk.parilti} strokeWidth="1.2" fill="none" />
       </g>
       </g>
       </svg>

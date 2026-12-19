@@ -22,7 +22,6 @@
 }
 .gunes-hale,
 .gunes,
-.isinlar,
 .ay {
   position: absolute;
   border-radius: 50%;
@@ -31,23 +30,13 @@
 .gunes-hale {
   opacity: 0;
   transform: translateY(220px) scale(0.85);
-  animation: dogus 4.5s cubic-bezier(0.2, 0.7, 0.2, 1) 0.2s forwards,
-    nefes 7s ease-in-out 4.7s infinite alternate;
+  animation: dogus 4.5s cubic-bezier(0.2, 0.7, 0.2, 1) 0.2s forwards;
 }
 
 .gunes {
   opacity: 0;
   transform: translateY(240px);
   animation: dogus 4.5s cubic-bezier(0.2, 0.7, 0.2, 1) 0.2s forwards;
-}
-
-.isinlar {
-  width: 760px;
-  height: 760px;
-  margin-left: -380px;
-  -webkit-mask-image: radial-gradient(closest-side, #000 18%, transparent 72%);
-  mask-image: radial-gradient(closest-side, #000 18%, transparent 72%);
-  animation: don 140s linear infinite;
 }
 
 .ay {
@@ -67,13 +56,6 @@
 
 @keyframes dogus {
   to { opacity: 1; transform: none; }
-}
-@keyframes nefes {
-  from { opacity: 1; transform: scale(1); }
-  to { opacity: 0.8; transform: scale(1.06); }
-}
-@keyframes don {
-  to { transform: rotate(360deg); }
 }
 
 /* --- Yıldızlar (gece) --- */
@@ -96,13 +78,10 @@
     radial-gradient(1px 1px at 52% 46%, #fff, transparent),
     radial-gradient(1px 1px at 72% 40%, #fff, transparent),
     radial-gradient(1px 1px at 85% 58%, #dbeafe, transparent);
-  animation: belir 3s ease 1.4s forwards, parilda 3.2s ease-in-out 4.4s infinite;
+  animation: belir 3s ease 1.4s forwards;
 }
 @keyframes belir {
   to { opacity: 1; }
-}
-@keyframes parilda {
-  50% { opacity: 0.5; }
 }
 
 /* --- Bulutlar --- */
@@ -175,19 +154,6 @@
 @keyframes dus-orta { to { transform: translateY(220px); } }
 @keyframes dus-yakin { to { transform: translateY(320px); } }
 
-.halka {
-  /* suya düşen damlaların halkaları */
-  position: absolute;
-  border: 1px solid rgba(226, 232, 240, 0.55);
-  border-radius: 50%;
-  transform: scale(0.2);
-  opacity: 0;
-  animation: halka 1.4s ease-out infinite;
-}
-@keyframes halka {
-  0% { transform: scale(0.2); opacity: 0.9; }
-  100% { transform: scale(1); opacity: 0; }
-}
 .yagmur-sisi {
   position: absolute;
   left: 0;
@@ -197,29 +163,7 @@
   background: linear-gradient(0deg, rgba(100, 116, 139, 0.42), rgba(100, 116, 139, 0.18) 45%, transparent);
 }
 
-/* --- Martılar --- */
-.martilar {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-}
-.marti {
-  position: absolute;
-  left: 0;
-  animation: uc 46s linear infinite;
-}
-.marti svg {
-  animation: kanat 0.9s ease-in-out infinite;
-}
-@keyframes uc {
-  from { transform: translateX(-80px); }
-  to { transform: translateX(calc(100vw + 80px)); }
-}
-@keyframes kanat {
-  50% { transform: scaleY(0.55); }
-}
 
-/* --- İstanbul silueti --- */
 .siluet {
   position: absolute;
   left: 0;
@@ -241,26 +185,6 @@
   width: 100%;
   height: 100%;
 }
-.glint {
-  animation: parilti 4s ease-in-out infinite;
-}
-.yakamoz {
-  /* ayın / güneşin suda bıraktığı titrek ışık yolu */
-  animation: yakamoz 2.6s ease-in-out infinite;
-}
-@keyframes yakamoz {
-  50% { opacity: 0.25; }
-}
-@keyframes parilti {
-  50% { opacity: 0.15; }
-}
-.vapur {
-  animation: vapur 110s linear infinite;
-}
-@keyframes vapur {
-  from { transform: translateX(-120px); }
-  to { transform: translateX(1560px); }
-}
 
 /* Hareketi azaltmak isteyen kullanıcılar için tüm animasyonlar kapanır. */
 @media (prefers-reduced-motion: reduce) {
@@ -269,9 +193,8 @@
     opacity: 1;
     transform: none;
   }
-  .isinlar, .bulut-kay, .yagmur-perdesi, .damla-uzak, .damla-orta, .damla-yakin, .halka, .marti, .marti svg, .glint, .yakamoz, .vapur {
+  .bulut-kay, .yagmur-perdesi, .damla-uzak, .damla-orta, .damla-yakin {
     animation: none;
   }
-  .marti { display: none; }
   .paralaks { transition: none; }
 }

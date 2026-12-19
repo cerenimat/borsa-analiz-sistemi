@@ -88,10 +88,6 @@ function Yagmur() {
     () => DAMLA_KATMANLARI.map((k, i) => ({ ...k, damlalar: damlalariUret(k, 7 + i * 31) })),
     [],
   );
-  const halkalar = useMemo(() => {
-    const r = rastgele(5);
-    return Array.from({ length: 16 }, () => ({ sol: 2 + r() * 94, alt: 52 + r() * 66, en: 14 + r() * 20, gecikme: r() * 1.4 }));
-  }, []);
 
   return (
     <div className="yagmur">
@@ -116,35 +112,7 @@ function Yagmur() {
           </div>
         ))}
       </div>
-      {halkalar.map((h, i) => (
-        <span
-          key={i}
-          className="halka"
-          style={{ left: `${h.sol}%`, bottom: h.alt, width: h.en, height: Math.max(4, h.en / 4), marginLeft: -h.en / 2, animationDelay: `-${h.gecikme}s` }}
-        />
-      ))}
       <div className="yagmur-sisi" />
-    </div>
-  );
-}
-
-// --- Martılar ---------------------------------------------------------------
-function Martilar({ renk }) {
-  const martilar = [
-    { ust: 300, gecikme: -4, olcek: 1 },
-    { ust: 336, gecikme: -19, olcek: 0.8 },
-    { ust: 270, gecikme: -31, olcek: 1.15 },
-    { ust: 352, gecikme: -40, olcek: 0.7 },
-  ];
-  return (
-    <div className="martilar">
-      {martilar.map((m, i) => (
-        <div key={i} className="marti" style={{ top: m.ust, animationDelay: `${m.gecikme}s` }}>
-          <svg width={26 * m.olcek} height={10 * m.olcek} viewBox="0 0 26 10" fill="none" stroke={renk} strokeWidth="1.6" strokeLinecap="round">
-            <path d="M1,8 Q7,1 13,7 Q19,1 25,8" />
-          </svg>
-        </div>
-      ))}
     </div>
   );
 }
@@ -181,33 +149,22 @@ export default function Gokyuzu({ durum, hava, kaydirma }) {
         {gece ? (
           <div className="ay" style={{ left: tema.bodyX, bottom: tema.coreBottom }} />
         ) : (
-          <>
-            <div
-              className="isinlar"
-              style={{
-                left: tema.bodyX,
-                bottom: tema.rayBottom,
-                background: `repeating-conic-gradient(from 0deg, ${tema.rayRenk} 0deg 5deg, transparent 5deg 16deg)`,
-              }}
-            />
-            <div
-              className="gunes"
-              style={{
-                left: tema.bodyX,
-                bottom: tema.coreBottom,
-                width: tema.coreSize,
-                height: tema.coreSize,
-                marginLeft: tema.coreMl,
-                background: tema.coreBg,
-              }}
-            />
-          </>
+          <div
+            className="gunes"
+            style={{
+              left: tema.bodyX,
+              bottom: tema.coreBottom,
+              width: tema.coreSize,
+              height: tema.coreSize,
+              marginLeft: tema.coreMl,
+              background: tema.coreBg,
+            }}
+          />
         )}
       </div>
 
       {kapali && <div className="karartma" />}
       {hava !== 'acik' && <Bulutlar hava={hava} durum={durum} kaydirma={kaydirma.px4} />}
-      {!gece && !kapali && <Martilar renk={tema.marti} />}
 
       {/* Kapalı havada şehir de solar. */}
       <IstanbulSiluet renk={tema} kaydirma={kaydirma} filtre={kapali ? 'saturate(.3) brightness(.82)' : 'none'} />
