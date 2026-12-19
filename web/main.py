@@ -432,3 +432,153 @@ def piyasa_duygu_ozeti():
         "model": "BERTurk",
         "hisseler": [dict(satir) for satir in satirlar]
     }
+# --- Ana sayfa: piyasa havası ---
+
+# Yükselen hisse oranı bu değerin üstündeyse fiyat sinyali olumlu, altındaysa olumsuz.
+YUKSELEN_OLUMLU = 0.60
+YUKSELEN_OLUMSUZ = 0.40
+
+# Günün haber duygusu, son 20 günün ortalamasından bu kadar farklıysa sinyal verir.
+DUYGU_ESIK = 0.10
+
+
+def piyasa_havasi(yukselen, dusen, duygu_farki):
+    """Fiyat ve duygu sinyallerinden 'acik', 'parcali' ya da 'kapali' döndürür."""
+    toplam = yukselen + dusen
+    oran = yukselen / toplam if toplam else 0.5
+
+    if oran >= YUKSELEN_OLUMLU:
+        fiyat = 1
+    elif oran <= YUKSELEN_OLUMSUZ:
+        fiyat = -1
+    else:
+        fiyat = 0
+
+    # Duygu verisi yoksa (None) sadece fiyata bakılır.
+    if duygu_farki is None:
+        duygu = 0
+    elif duygu_farki >= DUYGU_ESIK:
+        duygu = 1
+    elif duygu_farki <= -DUYGU_ESIK:
+        duygu = -1
+    else:
+        duygu = 0
+
+    # Biri olumlu biri olumsuzsa sinyaller çelişiyor.
+    if fiyat * duygu < 0:
+        return "parcali"
+
+    sinyal = fiyat + duygu
+    if sinyal > 0:
+        return "acik"
+    if sinyal < 0:
+        return "kapali"
+    return "parcali"
+@app.get("/ana-sayfa")
+def ana_sayfa_ozeti():
+    with veritabani_baglantisi() as db:
+        # Son 21 işlem günü: 20 günlük seri + değişim için bir önceki gün.
+        gunler = [
+            satir["date"]
+            for satir in db.execute(
+                "SELECT date FROM trading_days ORDER BY date DESC LIMIT 21"
+            )
+        ]
+
+        if len(gunler) < 2:
+            raise HTTPException(
+                status_code=404,
+                detail="Yeterli işlem günü verisi bulunamadı."
+            )
+
+        son_gun = gunler[0]
+        ilk_gun = gunler[-1]
+
+        fiyatlar = db.execute(
+            """
+            SELECT p.symbol, s.name, p.date, p.close, p.volume
+            FROM prices p
+            JOIN stocks s ON s.symbol = p.symbol
+            WHERE p.date >= ?
+            ORDER BY p.symbol, p.date
+            """,
+            (ilk_gun,)
+        ).fetchall()
+
+        duygular = db.execute(
+            """
+            SELECT
+                trading_date,
+                SUM(news_avg_score * news_count) / SUM(news_count) AS ortalama
+            FROM daily_sentiment
+            WHERE model = 'BERTurk'
+              AND trading_date >= ?
+            GROUP BY trading_date
+            """,
+            (ilk_gun,)
+        ).fetchall()
+
+    # 1) Satırları hisselere göre grupla.
+    gruplar = {}
+    for satir in fiyatlar:
+        gruplar.setdefault(satir["symbol"], []).append(satir)
+
+    # 2) Her gün kaç hisse yükseldi / düştü.
+    yukselen = {}
+    dusen = {}
+    for satirlar in gruplar.values():
+        for onceki, bugun in zip(satirlar, satirlar[1:]):
+            gun = bugun["date"]
+            if bugun["close"] > onceki["close"]:
+                yukselen[gun] = yukselen.get(gun, 0) + 1
+            elif bugun["close"] < onceki["close"]:
+                dusen[gun] = dusen.get(gun, 0) + 1
+
+    gecmis = [
+        {
+            "tarih": gun,
+            "yukselen": yukselen.get(gun, 0),
+            "dusen": dusen.get(gun, 0),
+        }
+        for gun in reversed(gunler[:10])
+    ]
+
+    # 3) Hisse listesi: arama, kayan bant ve kartlar için.
+    hisseler = []
+    for sembol, satirlar in gruplar.items():
+        son = satirlar[-1]
+        if son["date"] != son_gun or len(satirlar) < 2:
+            continue
+        onceki = satirlar[-2]
+        hisseler.append({
+            "sembol": sembol,
+            "ad": son["name"],
+            "kapanis": son["close"],
+            "degisim_yuzde": round((son["close"] / onceki["close"] - 1) * 100, 2),
+            "hacim_tl": round(son["close"] * son["volume"]),
+            "seri": [round(s["close"], 2) for s in satirlar[-20:]],
+        })
+
+    # 4) Duygu: son günün değeri, önceki 20 günün ortalamasına göre farkı.
+    gunluk_duygu = {s["trading_date"]: s["ortalama"] for s in duygular}
+    bugun_duygu = gunluk_duygu.get(son_gun)
+    onceki_duygular = [gunluk_duygu[g] for g in gunler[1:] if g in gunluk_duygu]
+
+    duygu_farki = None
+    if bugun_duygu is not None and onceki_duygular:
+        normal = sum(onceki_duygular) / len(onceki_duygular)
+        duygu_farki = bugun_duygu - normal
+
+    bugun = gecmis[-1]
+    return {
+        "son_islem_gunu": son_gun,
+        "yukselen": bugun["yukselen"],
+        "dusen": bugun["dusen"],
+        "gecmis": gecmis,
+        "duygu": None if bugun_duygu is None else {
+            "ortalama": round(bugun_duygu, 3),
+            "fark": None if duygu_farki is None else round(duygu_farki, 3),
+        },
+        "hava": piyasa_havasi(bugun["yukselen"], bugun["dusen"], duygu_farki),
+        "hisseler": hisseler,
+    }
