@@ -200,3 +200,59 @@
 .populer button {
   transition: background 1.2s ease, border-color 1.2s ease;
 }
+
+/* --- Giriş ekranı yerleşimi --- */
+.giris-ekrani {
+  position: relative;
+  overflow: hidden;
+  /* ekranı doldursun ama silüet ve bant ilk bakışta görünsün */
+  min-height: max(760px, calc(100vh - 64px));
+  color: #ffffff;
+}
+.giris-icerik {
+  position: relative;
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 48px 16px 300px; /* alttaki boşluk silüet ve hisse bandı için */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.seans-rozeti {
+  margin: 0 0 18px; display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px;
+  border: 1px solid rgba(148, 163, 184, 0.35); border-radius: 999px; background: rgba(10, 18, 32, 0.55);
+  font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #cbd5e1;
+}
+.seans-nokta { width: 7px; height: 7px; border-radius: 50%; background: #94a3b8; }
+.seans-nokta.safak { background: #fbbf24; }
+.seans-nokta.gunduz { background: #34d399; }
+.seans-nokta.aksam { background: #fb923c; }
+.giris-baslik { margin: 0; font-size: clamp(40px, 6vw, 76px); line-height: 1.02; letter-spacing: -0.035em; font-weight: 800; }
+.giris-baslik span { color: #93c5fd; }
+.giris-alt { margin: 18px 0 0; max-width: 560px; font-size: 18px; line-height: 1.55; color: #cbd5e1; }
+.giris-hata { margin: 12px 0 0; color: #fca5a5; }
+
+/* --- Hisse bandı --- */
+.hisse-bandi {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 44px; overflow: hidden;
+  display: flex; align-items: center; border-top: 1px solid rgba(148, 163, 184, 0.2);
+  background: rgba(7, 13, 24, 0.85); font-size: 13px;
+}
+.bant-akisi { display: flex; white-space: nowrap; animation: bant 160s linear infinite; }
+.hisse-bandi:hover .bant-akisi { animation-play-state: paused; } /* üzerine gelince dursun */
+.bant-kopya { display: flex; }
+@keyframes bant { to { transform: translateX(-50%); } }
+.bant-ogesi { display: inline-flex; gap: 8px; padding: 0 22px; color: #cbd5e1; font-variant-numeric: tabular-nums; }
+.bant-ogesi strong { color: #ffffff; }
+.bant-ogesi .artis { color: #6ee7b7; }
+.bant-ogesi .dusus { color: #fca5a5; }
+@media (prefers-reduced-motion: reduce) { .bant-akisi { animation: none; } }
+
+/* Üst menü: fare üstündeyken hafif vurgu, seçiliyken belirgin mavi (seçili olan ayırt edilsin) */
+.sayfa-navigasyonu button:not(.aktif):hover { background: rgba(255, 255, 255, 0.08); }
+.sayfa-navigasyonu button.aktif { background: #2563eb; color: #ffffff; }
+
+/* Üst menü: seçili düğme basılı görünmesin; sadece fare üstündeyken hafif vurgu */
+.sayfa-navigasyonu button.aktif { background: transparent; color: #dbeafe; }
+.sayfa-navigasyonu button:hover { background: rgba(255, 255, 255, 0.08); color: #ffffff; }
