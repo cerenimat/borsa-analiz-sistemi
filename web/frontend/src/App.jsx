@@ -84,6 +84,7 @@ function App() {
   }, [seciliHisse])
   const hisseDurumu = veriDurumu?.sembol === seciliHisse ? veriDurumu : null
   useEffect(() => { setGrafikAraligi(null) }, [seciliHisse, baslangicTarihi, bitisTarihi])
+  useEffect(() => { window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }) }, [seciliHisse])
   function grafikDegisti(e) {
     if (e['xaxis.autorange'] === true) setGrafikAraligi(null)
     else if (Array.isArray(e['xaxis.range'])) setGrafikAraligi(e['xaxis.range'])
@@ -691,14 +692,23 @@ function App() {
           </svg>
         </button>
         )}
-        <div className="marka"><span className="marka-ikon"><ArayuzIkonu ad="logo" /></span><div>
-          <h1>Borsa Analiz Sistemi</h1>
-
-          <p>
-            Yapay zeka destekli borsa ve finansal piyasa analiz sistemi
-          </p>
-
-        </div></div><nav className="sayfa-navigasyonu">
+        <a
+          className="marka"
+          href="/"
+          onClick={(e) => {
+            e.preventDefault();
+            setAktifSayfa('ana');
+            setSeciliHisse('');
+            setMenuAcik(false);
+          }}
+        >
+          <img className="marka-logo" src="/logo.png" alt="" width="44" height="44" />
+          <div>
+            <h1><span className="marka-borsa">BORSA</span> <span className="marka-pusula">PUSULASI</span></h1>
+            <p>VERİYLE YÖN BULUN, KARARI SİZ VERİN</p>
+          </div>
+        </a>
+        <nav className="sayfa-navigasyonu">
           <button
             type="button"
             className={aktifSayfa === 'ana' && !seciliHisse ? 'aktif' : ''}
@@ -788,7 +798,31 @@ function App() {
             {seciliHisse && (
               <div className="hisse-analizi">
                 <div className="hisse-baslik"><div><h2>{seciliHisse}</h2><p>{hisseler.find(h => h.symbol === seciliHisse)?.name}</p></div>
-                  {!fiyatYukleniyor && fiyatlar.length > 0 && <div className="son-fiyat"><small>Seçili dönemin son kapanışı · {fiyatlar.at(-1).date}</small><strong>{fiyatlar.at(-1).close.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} TL</strong></div>}</div>
+                  {!fiyatYukleniyor && fiyatlar.length > 0 && (() => {
+                    const son = fiyatlar.at(-1);
+                    const onceki = fiyatlar.at(-2);
+                    const tl = (x) => x?.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                    const degisim = onceki ? (son.close / onceki.close - 1) * 100 : null;
+                    return (
+                      <div className="son-fiyat">
+                        <small>Seçili dönemin son günü · {son.date}</small>
+                        <div className="son-fiyat-satir">
+                          <strong>{tl(son.close)} TL</strong>
+                          {degisim !== null && (
+                            <span className={degisim >= 0 ? 'artis' : 'dusus'}>
+                              {degisim >= 0 ? '▲' : '▼'} %{tl(Math.abs(degisim))}
+                            </span>
+                          )}
+                        </div>
+                        {son.open != null && (
+                          <small className="gun-araligi">
+                            Açılış {tl(son.open)} · En yüksek {tl(son.high)} · En düşük {tl(son.low)}
+                          </small>
+                        )}
+                      </div>
+                    );
+                  })()}
+                </div>
 
                 <TarihFiltresi
                   baslangicTarihi={baslangicTarihi}
@@ -1279,40 +1313,40 @@ function App() {
                                       <th>
                                         Doğruluk (Accuracy){' '}
                                         <span
-                                          title="Tüm tahminler içinde doğru tahminlerin oranıdır."
+                                         tabIndex={0} className="bilgi-ipucu" data-ipucu=" Tüm tahminler içinde doğru tahminlerin oranıdır."
                                           style={{ cursor: 'help', color: '#8ea0b8' }}
                                         >
-                                          ⓘ
+                                          <ArayuzIkonu ad="info" />
                                         </span>
                                       </th>
 
                                       <th>
                                         Kesinlik (Precision){' '}
                                         <span
-                                          title="Yükseliş olarak tahmin edilen örneklerin ne kadarının gerçekten yükseliş olduğunu gösterir."
+                                          tabIndex={0} className="bilgi-ipucu" data-ipucu="Yükseliş olarak tahmin edilen örneklerin ne kadarının gerçekten yükseliş olduğunu gösterir."
                                           style={{ cursor: 'help', color: '#8ea0b8' }}
                                         >
-                                          ⓘ
+                                          <ArayuzIkonu ad="info" />
                                         </span>
                                       </th>
 
                                       <th>
                                         Duyarlılık (Recall){' '}
                                         <span
-                                          title="Gerçekleşen yükselişlerin ne kadarının model tarafından doğru tespit edildiğini gösterir."
+                                          tabIndex={0} className="bilgi-ipucu" data-ipucu="Gerçekleşen yükselişlerin ne kadarının model tarafından doğru tespit edildiğini gösterir."
                                           style={{ cursor: 'help', color: '#8ea0b8' }}
                                         >
-                                          ⓘ
+                                          <ArayuzIkonu ad="info" />
                                         </span>
                                       </th>
 
                                       <th>
                                         F1 Skoru{' '}
                                         <span
-                                          title="Kesinlik ve duyarlılık değerlerinin harmonik ortalamasıdır."
+                                          tabIndex={0} className="bilgi-ipucu" data-ipucu="Kesinlik ve duyarlılık değerlerinin harmonik ortalamasıdır."
                                           style={{ cursor: 'help', color: '#8ea0b8' }}
                                         >
-                                          ⓘ
+                                          <ArayuzIkonu ad="info" />
                                         </span>
                                       </th>
                                     </tr>

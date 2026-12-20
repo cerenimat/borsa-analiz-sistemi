@@ -299,6 +299,6 @@
   right: 0;
   bottom: 0;
   height: 190px;
-  background: linear-gradient(180deg, rgba(11, 18, 32, 0) 0%, rgba(11, 18, 32, 0.55) 45%, #0b1220 77%);
+  background: linear-gradient(180deg, rgba(11, 18, 32, 0) 0%, rgba(11, 18, 32, 0.55) 45%, #061A2E 77%);
   pointer-events: none;
 }
