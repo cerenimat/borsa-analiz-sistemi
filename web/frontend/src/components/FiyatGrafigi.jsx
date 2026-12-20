@@ -50,8 +50,8 @@ function FiyatGrafigi({
         type: 'candlestick',
         name: 'Mum Grafiği',
         increasing: {
-            line: { color: '#10b981' },
-            fillcolor: '#10b981'
+            line: { color: '#00D06C' },
+            fillcolor: '#00D06C'
         },
         decreasing: {
             line: { color: '#ef4444' },
@@ -132,7 +132,7 @@ function FiyatGrafigi({
                 data={[
                     grafikTuru === 'mum'
                         ? mumSerisi
-                        : seri('close', 'Kapanış Fiyatı', '#60a5fa'),
+                        : seri('close', 'Kapanış Fiyatı', '#3D8BFF'),
                     ...(ma20Goster && ma20VerisiVar
                         ? [seri('ma20', 'MA20', '#f59e0b')]
                         : []),
@@ -179,7 +179,7 @@ function FiyatGrafigi({
                             maximumFractionDigits: 2
                         }) + ' TL',
                         showarrow: false,
-                        bgcolor: '#2563eb',
+                        bgcolor: '#0066FF',
                         font: { color: '#fff', size: 11 },
                         borderpad: 4
                     }] : []
@@ -232,7 +232,7 @@ function FiyatGrafigi({
                                     line: { width: 0 },
                                     layer: 'below'
                                 },
-                                ...[[70, '#f87171'], [30, '#34d399']].map(
+                                ...[[70, '#f87171'], [30, '#00D06C']].map(
                                     ([y, color]) => ({
                                         type: 'line',
                                         xref: 'paper',

@@ -107,7 +107,7 @@ function PiyasaDuyguOzeti({
               </table>
             </div>
 
-            <p style={{ fontSize: '14px', color: '#6b7280' }}>
+            <p style={{ fontSize: '14px', color: '#8ea0b8' }}>
               Duygu skorları -1 ile +1 arasındadır.
               İçerik bulunmaması nötr duygu anlamına gelmez.
               Bu bilgiler yatırım tavsiyesi değildir.

@@ -88,7 +88,7 @@ function HacimGrafigi({
           text: 'Ortalama: ' + ortalama.toLocaleString('tr-TR', {
             maximumFractionDigits: 0
           }) + ' adet',
-          bgcolor: '#15233a',
+          bgcolor: '#061A2E',
           font: { size: 11, color: '#e2e8f0' }
         }] : [],
         margin: { l: 95, r: 110, t: 48, b: 65 }

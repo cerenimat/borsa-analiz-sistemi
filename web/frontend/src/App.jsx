@@ -21,11 +21,11 @@ function DuyguGrafikleri({ tarihler, haber, yorum, fiyat = null, sembol }) {
   const fiyatVar = fiyat !== null;
   const eksen = {
     ...koyuEksen, range: [-1, 1], tickvals: [-1, -0.5, 0, 0.5, 1],
-    gridcolor: '#1e2d45', zeroline: true, zerolinecolor: '#2a3b55', fixedrange: true
+    gridcolor: '#173A59', zeroline: true, zerolinecolor: '#28516F', fixedrange: true
   };
   const sutun = (degerler, ad, yaxis) => ({
     x: tarihler, y: degerler, type: 'bar', name: ad, yaxis,
-    marker: { color: degerler.map(v => v == null ? 'transparent' : v > 0 ? '#34d399' : v < 0 ? '#f87171' : '#8ea0b8') },
+    marker: { color: degerler.map(v => v == null ? 'transparent' : v > 0 ? '#00D06C' : v < 0 ? '#f87171' : '#8ea0b8') },
     hovertemplate: '%{y:.3f}<extra>' + ad + '</extra>'
   });
   const notr = (degerler, ad, yaxis) => ({
@@ -38,16 +38,16 @@ function DuyguGrafikleri({ tarihler, haber, yorum, fiyat = null, sembol }) {
   return <>
     <p style={{ fontSize: 13, color: '#8ea0b8' }}>Yeşil: olumlu · Kırmızı: olumsuz · Gri nokta: nötr · Boş: içerik yok</p>
     <Plot data={[
-      ...(fiyatVar ? [{ x: tarihler, y: fiyat, type: 'scatter', mode: 'lines+markers', name: 'Kapanış fiyatı', yaxis: 'y', line: { color: '#60a5fa', width: 2.5 }, marker: { size: 3 }, hovertemplate: '%{y:.2f} TL<extra>Kapanış fiyatı</extra>' }] : []),
+      ...(fiyatVar ? [{ x: tarihler, y: fiyat, type: 'scatter', mode: 'lines+markers', name: 'Kapanış fiyatı', yaxis: 'y', line: { color: '#3D8BFF', width: 2.5 }, marker: { size: 3 }, hovertemplate: '%{y:.2f} TL<extra>Kapanış fiyatı</extra>' }] : []),
       sutun(haber, 'Haber duyarlılığı', haberEkseni), notr(haber, 'Haber duyarlılığı', haberEkseni),
       sutun(yorum, 'Yatırımcı duyarlılığı', yorumEkseni), notr(yorum, 'Yatırımcı duyarlılığı', yorumEkseni)
     ]} layout={{
       ...koyuDuzen, autosize: true,
       title: { text: sembol + (fiyatVar ? ' · Fiyat ve duygu' : ' · Günlük duygu skorları'), font: { size: 15 } },
       margin: { l: 75, r: 30, t: 55, b: 45 }, showlegend: false, barmode: 'overlay', bargap: 0.25,
-      hovermode: 'x unified', xaxis: { ...koyuEksen, type: 'date', tickformat: '%d.%m.%y', hoverformat: '%d.%m.%Y', anchor: yorumEkseni, showgrid: true, gridcolor: '#1e2d45' },
+      hovermode: 'x unified', xaxis: { ...koyuEksen, type: 'date', tickformat: '%d.%m.%y', hoverformat: '%d.%m.%Y', anchor: yorumEkseni, showgrid: true, gridcolor: '#173A59' },
       ...(fiyatVar ? {
-        yaxis: { ...koyuEksen, domain: [0.65, 1], title: { text: 'Fiyat (TL)' }, gridcolor: '#1e2d45', tickformat: '.2f' },
+        yaxis: { ...koyuEksen, domain: [0.65, 1], title: { text: 'Fiyat (TL)' }, gridcolor: '#173A59', tickformat: '.2f' },
         yaxis2: { ...eksen, domain: [0.33, 0.57], title: { text: 'Haber' } },
         yaxis3: { ...eksen, domain: [0, 0.24], title: { text: 'Yorum' } }
       }
@@ -647,7 +647,7 @@ function App() {
 
   const duyguSkoruRengi = (skor) => {
     if (skor === null) return '#9ca3af';
-    if (skor > 0) return '#34d399';
+    if (skor > 0) return '#00D06C';
     if (skor < 0) return '#f87171';
     return '#8ea0b8';
   };
@@ -994,13 +994,13 @@ function App() {
                                         hole: 0.72,
                                         marker: {
                                           colors: [
-                                            '#34d399',
+                                            '#00D06C',
                                             '#f87171',
                                             '#9ca3af'
                                           ]
                                         },
                                         textinfo: 'percent',
-                                        insidetextfont: { color: '#0b1220' },
+                                        insidetextfont: { color: '#061A2E' },
                                         hovertemplate:
                                           '%{label}: %{value} adet (%{percent})<extra></extra>',
                                         sort: false
@@ -1068,7 +1068,7 @@ function App() {
                                   key={icerik.id}
                                   className="icerik-karti"
                                   style={{
-                                    border: '1px solid #1e2d45',
+                                    border: '1px solid #173A59',
                                     borderRadius: '8px',
                                     padding: '16px',
                                     marginBottom: '12px',
@@ -1106,7 +1106,7 @@ function App() {
                                       style={{
                                         color:
                                           icerik.label === 'positive'
-                                            ? '#34d399'
+                                            ? '#00D06C'
                                             : icerik.label === 'negative'
                                               ? '#f87171'
                                               : '#8ea0b8'
@@ -1171,7 +1171,7 @@ function App() {
                                 <strong
                                   style={{
                                     color: model.yon === 'Yükseliş'
-                                      ? '#34d399'
+                                      ? '#00D06C'
                                       : '#f87171',
                                   }}
                                 >
@@ -1358,7 +1358,7 @@ function App() {
                                     y: modelPerformansi.results.map(model => model.accuracy * 100),
                                     type: 'bar',
                                     name: 'Doğruluk',
-                                    marker: { color: '#60a5fa' }
+                                    marker: { color: '#3D8BFF' }
                                   },
                                   {
                                     x: modelPerformansi.results.map(model =>
@@ -1369,7 +1369,7 @@ function App() {
                                     y: modelPerformansi.results.map(model => model.precision * 100),
                                     type: 'bar',
                                     name: 'Kesinlik',
-                                    marker: { color: '#34d399' }
+                                    marker: { color: '#00D06C' }
                                   },
                                   {
                                     x: modelPerformansi.results.map(model =>
@@ -1409,7 +1409,7 @@ function App() {
                                     ...koyuEksen,
                                     title: { text: 'Performans (%)' },
                                     range: [0, 100],
-                                    ticksuffix: '%', gridcolor: '#1e2d45', dtick: 20
+                                    ticksuffix: '%', gridcolor: '#173A59', dtick: 20
                                   },
                                   legend: {
                                     orientation: 'h',
@@ -1459,7 +1459,7 @@ function App() {
 
                                         <td style={{
                                           backgroundColor: 'rgba(52,211,153,0.12)',
-                                          color: '#34d399'
+                                          color: '#00D06C'
                                         }}>
                                           <strong>{karisiklikMatrisi.tn}</strong>
                                           <p>Doğru negatif (TN)</p>
@@ -1487,7 +1487,7 @@ function App() {
 
                                         <td style={{
                                           backgroundColor: 'rgba(52,211,153,0.12)',
-                                          color: '#34d399'
+                                          color: '#00D06C'
                                         }}>
                                           <strong>{karisiklikMatrisi.tp}</strong>
                                           <p>Doğru yükseliş (TP)</p>
@@ -1577,7 +1577,7 @@ function App() {
                                               })
                                             ],
                                             zmin: 0, zmax: 3,
-                                            colorscale: [[0, '#f87171'], [1 / 6, '#f87171'], [1 / 6, '#34d399'], [0.5, '#34d399'], [0.5, '#60a5fa'], [5 / 6, '#60a5fa'], [5 / 6, '#f59e0b'], [1, '#f59e0b']],
+                                            colorscale: [[0, '#f87171'], [1 / 6, '#f87171'], [1 / 6, '#00D06C'], [0.5, '#00D06C'], [0.5, '#3D8BFF'], [5 / 6, '#3D8BFF'], [5 / 6, '#f59e0b'], [1, '#f59e0b']],
                                             showscale: false,
                                             xgap: 1, ygap: 5,
                                             hoverongaps: false,
@@ -1598,8 +1598,8 @@ function App() {
                                       />
                                       <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '10px 20px', fontSize: '13px', color: '#cbd5e1' }}>
                                         {[
-                                          ['#34d399', 'Yükseliş'], ['#f87171', 'Yükseliş yok'],
-                                          ['#60a5fa', 'Doğru tahmin'], ['#f59e0b', 'Yanlış tahmin']
+                                          ['#00D06C', 'Yükseliş'], ['#f87171', 'Yükseliş yok'],
+                                          ['#3D8BFF', 'Doğru tahmin'], ['#f59e0b', 'Yanlış tahmin']
                                         ].map(([color, label]) => (
                                           <span key={label} style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
                                             <span style={{ width: '11px', height: '11px', backgroundColor: color, borderRadius: '2px' }} />

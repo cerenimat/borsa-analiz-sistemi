@@ -14,9 +14,9 @@ function FinansalOzet({ finansalOzet }) {
                 finansalOzet.donemGetirisi === null
                   ? 'inherit'
                   : finansalOzet.donemGetirisi > 0
-                    ? '#16a34a'
+                    ? '#00D06C'
                     : finansalOzet.donemGetirisi < 0
-                      ? '#dc2626'
+                      ? '#f87171'
                       : 'inherit'
             }}
           >
