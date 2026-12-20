@@ -11,6 +11,7 @@ import HisseSecimi from './components/HisseSecimi';
 import TarihFiltresi from './components/TarihFiltresi';
 import PiyasaDuyguOzeti from './components/PiyasaDuyguOzeti';
 import GirisEkrani from './anaSayfa/GirisEkrani';
+import IsiHaritasi from './components/IsiHaritasi';
 
 const ikonYollari = { 'logo': 'M3 20V13h4v7M10 20V9h4v11M17 20V5h4v15M3 9l6-5 5 2 7-5', 'home': 'M3 10l9-7 9 7v10h-6v-6H9v6H3z', 'info': 'M12 11v6M12 7h.01M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0', 'chart': 'M4 20V12h4v8M10 20V7h4v13M16 20V3h4v17', 'chat': 'M4 4h16v12H9l-5 4zM8 9h8M8 12h5', 'spark': 'M12 2l2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5z', 'layers': 'M12 3l9 5-9 5-9-5zM3 12l9 5 9-5M3 16l9 5 9-5', 'calendar': 'M4 5h16v16H4zM8 3v4M16 3v4M4 10h16' };
 function ArayuzIkonu({ ad }) { return <svg className="arayuz-ikonu" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={ikonYollari[ad]} /></svg>; }
@@ -780,17 +781,25 @@ function App() {
             {hata && <p className="hata-mesaji" role="alert">{hata} Tarih aralığını değiştirerek tekrar deneyebilirsiniz. {bosDonem && hisseDurumu?.son_islem_gunu && <button type="button" onClick={() => { setBaslangicTarihi(hisseDurumu.son_islem_gunu); setBitisTarihi(hisseDurumu.son_islem_gunu) }}>Son kayıtlı verileri göster</button>}</p>}
             <div className="veri-durumu" role="status"><ArayuzIkonu ad="calendar" /> {seciliHisse ? `Son kayıtlı hisse işlem günü: ${hisseDurumu?.son_islem_gunu || 'Henüz doğrulanamadı'}. Son başarılı fiyat güncellemesi: ${hisseDurumu?.son_guncelleme ? new Date(hisseDurumu.son_guncelleme).toLocaleString('tr-TR', { timeZone: 'Europe/Istanbul' }) : 'Bilinmiyor'}.` : `Son kayıtlı piyasa işlem günü: ${piyasaOzeti?.son_islem_gunu || 'Henüz doğrulanamadı'}.`} Veriler canlı değildir; güncel piyasayı yansıtmayabilir.</div>
             {!seciliHisse && (
-              <PiyasaDuyguOzeti
-                piyasaOzeti={piyasaOzeti}
-                piyasaOzetiYukleniyor={piyasaOzetiYukleniyor}
-                piyasaOzetiHata={piyasaOzetiHata}
-                toplamHisseSayisi={toplamHisseSayisi}
-                duyguVerisiOlanHisseSayisi={duyguVerisiOlanHisseSayisi}
-                duyguVerisiOlmayanHisseSayisi={duyguVerisiOlmayanHisseSayisi}
-                duyguSkoruRengi={duyguSkoruRengi}
-                setSeciliHisse={setSeciliHisse}
-                setAktifSekme={setAktifSekme}
-              />
+              <>
+                <IsiHaritasi
+                  onHisseSec={(sembol) => {
+                    setSeciliHisse(sembol);
+                    setAktifSekme('genel');
+                  }}
+                />
+                <PiyasaDuyguOzeti
+                  piyasaOzeti={piyasaOzeti}
+                  piyasaOzetiYukleniyor={piyasaOzetiYukleniyor}
+                  piyasaOzetiHata={piyasaOzetiHata}
+                  toplamHisseSayisi={toplamHisseSayisi}
+                  duyguVerisiOlanHisseSayisi={duyguVerisiOlanHisseSayisi}
+                  duyguVerisiOlmayanHisseSayisi={duyguVerisiOlmayanHisseSayisi}
+                  duyguSkoruRengi={duyguSkoruRengi}
+                  setSeciliHisse={setSeciliHisse}
+                  setAktifSekme={setAktifSekme}
+                />
+              </>
             )}
 
 
