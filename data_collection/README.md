@@ -139,9 +139,20 @@ Her kuralın kaç satırı sildiği `update_log.detail` alanına JSON olarak yaz
   
 ## Otomatik günlük güncelleme
 
-`gunluk_guncelleme.ps1`, `update.py`'yi çalıştırır ve çıktısını `data/logs/guncelleme_<yıl-ay>.log`
-dosyasına ekler. Windows Görev Zamanlayıcı her iş günü 19:00'da çalıştırır (borsa 18:10'da kapanır,
-Yahoo verisi ~15–20 dk gecikmeli gelir). Bilgisayar o saatte kapalıysa açıldığında çalışır.
+`gunluk_guncelleme.ps1` her iş günü 19:00'da Windows Görev Zamanlayıcı ile çalışır (borsa 18:10'da
+kapanır, Yahoo verisi ~15–20 dk gecikmeli gelir). Bilgisayar o saatte kapalıysa açıldığında çalışır.
+Çıktı `data/logs/guncelleme_<yıl-ay>.log` dosyasına eklenir.
+
+Betik üç aşamayı sırayla çalıştırır (aynı anda iki işlem `borsa.db`'ye yazmasın diye):
+
+1. `data_collection/update.py`: 50 hissenin fiyatları.
+2. `sentiment/update_sentiment.py`: KAP, haber, YouTube ve forum içerikleri `data/work.db`'de
+   toplanır, yeni metinler BERTurk ile puanlanır, yenileri `data/updates/update_<tarih>.db`'ye çıkar.
+3. `data/borsa.db`'nin yedeği `data/yedek/` altına alınır (son 3 yedek tutulur), sonra
+   `sentiment/merge_sources.py` yeni dosyayı ortak veritabanına birleştirir ve işlem günlerini atar.
+
+Bir çalıştırma ~40 dk sürer (çoğu YouTube yorumları). Gerekenler: `data/models/berturk-sentiment/`,
+`data/work.db`, `.env` içinde `YOUTUBE_API_KEY`, `pip install torch==2.14.1 transformers==5.20.2`.
 
 Görevi kaydetmek (bir kez, proje kökünden):
 
@@ -149,12 +160,11 @@ Görevi kaydetmek (bir kez, proje kökünden):
 $betik = "$PWD\data_collection\gunluk_guncelleme.ps1"
 $eylem = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument "-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$betik`""
 $tetik = New-ScheduledTaskTrigger -Weekly -DaysOfWeek Monday, Tuesday, Wednesday, Thursday, Friday -At 19:00
-$ayar  = New-ScheduledTaskSettingsSet -StartWhenAvailable -ExecutionTimeLimit (New-TimeSpan -Hours 1)
+$ayar  = New-ScheduledTaskSettingsSet -StartWhenAvailable -ExecutionTimeLimit (New-TimeSpan -Hours 4) -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries
 Register-ScheduledTask -TaskName 'Borsa Veri Guncelleme' -Action $eylem -Trigger $tetik -Settings $ayar
 ```
 
 Durumu görmek: `Get-ScheduledTaskInfo -TaskName 'Borsa Veri Guncelleme'`
-(`LastTaskResult` 0 ise başarılı; 1 ise en az bir hisse hata verdi, ayrıntı log dosyasında).
+(`LastTaskResult` 0 ise başarılı; 1 ise bir aşama hata verdi, ayrıntı log dosyasında).
 
-Yalnızca fiyatlar güncellenir. Haber ve duygu verisi `sentiment/update_sentiment.py` ile ayrı toplanır
-ve `merge_sources.py` ile birleştirilir; Drive'daki ortak kopya elle yüklenir.
+Drive'daki ortak kopya elle yüklenir.
