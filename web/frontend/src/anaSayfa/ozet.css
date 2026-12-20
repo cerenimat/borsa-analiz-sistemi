@@ -41,3 +41,10 @@
   .ozet-deger { min-width: 0; }
   .ozet-degisim { min-width: 64px; }
 }
+
+/* "Yapay zekâ ne diyor?" bölümü */
+.yz-ozet { margin-top: 36px; }
+.puan-cubugu { position: relative; flex: 0 1 76px; min-width: 40px; height: 6px; border-radius: 3px; background: #1e2d45; }
+.puan-cubugu::after { content: ''; position: absolute; left: 50%; top: -3px; width: 1px; height: 12px; background: #475569; }
+.puan-cubugu span { position: absolute; top: 0; bottom: 0; border-radius: 3px; }
+.yz-not { margin: 12px 0 0; font-size: 12px; color: #8ea0b8; }

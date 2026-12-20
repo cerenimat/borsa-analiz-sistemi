@@ -541,6 +541,56 @@ def veri_istatistikleri(db):
         """
     ).fetchone()
     return dict(satir)
+
+DUYGU_GUN = 7
+EN_AZ_HABER = 3
+
+
+def haber_duygusu_ozeti(db, gun_sayisi=DUYGU_GUN):
+    """Son N işlem gününde hisse başına BERTurk haber duygusu (ağırlıklı ortalama) ve haber sayısı."""
+    son = db.execute(
+        "SELECT MAX(trading_date) FROM daily_sentiment WHERE model = 'BERTurk' AND news_count > 0"
+    ).fetchone()[0]
+    if son is None:
+        return None
+
+    gunler = [satir[0] for satir in db.execute(
+        "SELECT date FROM trading_days WHERE date <= ? ORDER BY date DESC LIMIT ?",
+        (son, gun_sayisi)
+    )]
+
+    satirlar = db.execute(
+        """
+        SELECT
+            d.symbol AS sembol,
+            s.name AS ad,
+            SUM(d.news_avg_score * d.news_count) / SUM(d.news_count) AS puan,
+            SUM(d.news_count) AS haber
+        FROM daily_sentiment d
+        JOIN stocks s ON s.symbol = d.symbol
+        WHERE d.model = 'BERTurk'
+          AND d.news_count > 0
+          AND d.trading_date BETWEEN ? AND ?
+        GROUP BY d.symbol
+        """,
+        (gunler[-1], son)
+    ).fetchall()
+
+    return {
+        "baslangic": gunler[-1],
+        "bitis": son,
+        "haber": sum(satir["haber"] for satir in satirlar),
+        "en_az_haber": EN_AZ_HABER,
+        "hisseler": [
+            {
+                "sembol": satir["sembol"],
+                "ad": satir["ad"],
+                "puan": round(satir["puan"], 3),
+                "haber": satir["haber"],
+            }
+            for satir in satirlar
+        ],
+    }
 @app.get("/ana-sayfa")
 def ana_sayfa_ozeti():
     with veritabani_baglantisi() as db:
@@ -586,6 +636,7 @@ def ana_sayfa_ozeti():
         ).fetchall()
         ortalama = bist_ortalamasi(db)
         istatistik = veri_istatistikleri(db)
+        haber_duygusu = haber_duygusu_ozeti(db)
 
     # 1) Satırları hisselere göre grupla.
     gruplar = {}
@@ -652,4 +703,5 @@ def ana_sayfa_ozeti():
         "hisseler": hisseler,
                 "ortalama": ortalama,
                 "istatistik": istatistik,
+                "haber_duygusu": haber_duygusu,
     }

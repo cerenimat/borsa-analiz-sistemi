@@ -1,4 +1,5 @@
 import './ozet.css';
+import YapayZekaOzeti from './YapayZekaOzeti';
 
 // Giriş ekranının altındaki özet: veri seti sayıları ve en çok yükselen / düşen / işlem gören hisseler.
 
@@ -101,6 +102,8 @@ export default function PiyasaOzeti({ veri, onSec }) {
         <OzetKarti baslik="En çok düşenler" aciklama="Çizgi: son 20 gün · Günlük değişime göre" hisseler={dusenler} onSec={sec} />
         <OzetKarti baslik="En aktifler" aciklama="Çizgi: son 20 gün · İşlem hacmine göre (TL)" hisseler={aktifler} hacimGoster onSec={sec} />
       </div>
+      
+      <YapayZekaOzeti ozet={veri.haber_duygusu} onSec={sec} />
     </div>
   );
 }
