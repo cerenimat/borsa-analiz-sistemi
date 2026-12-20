@@ -456,4 +456,79 @@ Test yöntemleri ve çalışma koşulları tamamen aynı olmadığından ölçü
 
 Bu iyileştirmeler ilgili modül sorumlularıyla birlikte değerlendirilecektir. Mevcut düzenleme kapsamında model önbelleklemesi veya SQL sorgu optimizasyonu yapılmamıştır.
 
+## 14. Teslim Öncesi Arayüz Geliştirmeleri ve Son Doğrulamalar (20.12.2026)
+
+### 14.1. Koyu Tema Entegrasyonu
+
+Ana sayfa ile hisse analiz ekranları arasında görsel bütünlük sağlamak amacıyla analiz ekranları koyu temaya uyarlanmıştır.
+
+- Plotly grafikleri için ortak tema yapılandırması oluşturulmuştur.
+- Grafik arka planları, eksenler, açıklamalar ve hover bileşenleri koyu temaya uyarlanmıştır.
+- Finansal özet, duygu analizi, tahmin ve model performansı bileşenlerinin renkleri güncellenmiştir.
+- Mevcut finansal hesaplamalar ve model algoritmaları değiştirilmemiştir.
+
+### 14.2. Mum Grafiği
+
+Fiyat grafiğine çizgi ve mum grafiği arasında geçiş yapma özelliği eklenmiştir.
+
+`GET /fiyat/{sembol}` endpoint'inin fiyat kayıtlarına aşağıdaki alanlar eklenmiştir:
+
+- `open`: Açılış fiyatı
+- `high`: En yüksek fiyat
+- `low`: En düşük fiyat
+
+Mevcut `close`, `volume`, `date` ve teknik gösterge alanları korunmuştur.
+
+Mum grafiği mevcut Plotly kütüphanesi kullanılarak geliştirilmiştir. Tarih filtreleme, yakınlaştırma, işlem hacmi grafiği ile zaman ekseni senkronizasyonu ve teknik göstergeler korunmuştur.
+
+### 14.3. Mobil Hisse Seçim Menüsü
+
+800 piksel ve altındaki ekran genişliklerinde hisse seçim paneline hamburger menü üzerinden erişim sağlanmıştır.
+
+- Hisse seçiminde menü otomatik olarak kapanmaktadır.
+- Menü, kapatma düğmesi veya arka plan üzerinden kapatılabilmektedir.
+- Masaüstü görünümündeki mevcut hisse seçim paneli korunmuştur.
+
+Bu geliştirme, küçük ekranlarda hisse seçimini kolaylaştırmaktadır. Tüm cihazlarda kapsamlı mobil uyumluluk doğrulaması yapılmamıştır.
+
+### 14.4. Güncel Veritabanı Entegrasyonu
+
+20.12.2026 tarihinde güncellenen SQLite veritabanı ile entegrasyon kontrolleri gerçekleştirilmiştir.
+
+| Kontrol | Sonuç |
+|---|---|
+| Hisse sayısı | 50 |
+| Son fiyat tarihi | 18.12.2026 |
+| Son içerik tarihi | 20.12.2026, 16:54 (UTC+3) |
+| Son BERTurk haber duygu tarihi | 18.12.2026 |
+| Veritabanı şeması | Uyumlu |
+
+Veritabanına salt okunur bağlantı yaklaşımı korunmuştur. Veritabanı dosyası Git deposuna eklenmemiştir.
+
+### 14.5. Test Sonuçları
+
+| Test kapsamı | Sonuç |
+|---|---|
+| Koyu tema kontrolleri | 17/17 başarılı |
+| Mum grafiği kontrolleri | 10/10 başarılı |
+| Hamburger menü kontrolleri | Başarılı |
+| Güncel veritabanı ile manuel entegrasyon testleri | 12/12 başarılı |
+| API erişim kontrolleri | 11/11 HTTP 200 |
+| Python sözdizimi kontrolü | Başarılı |
+| Flake8 kontrolü | 0 hata |
+| Git diff kontrolü | Başarılı |
+| Production build | Başarılı |
+
+Ana sayfadaki SQL sorgusunun biçimlendirilmesi sırasında oluşan hata giderilmiş ve endpoint'in HTTP 200 döndürdüğü doğrulanmıştır.
+
+### 14.6. Bilinen Sınırlılıklar ve Teknik Borçlar
+
+- ESLint kontrolünde App.jsx dosyasında 8, TarihFiltresi.jsx dosyasında 2 olmak üzere toplam 10 mevcut hata bulunmaktadır. Ana dal ile yapılan karşılaştırmada bu hataların son geliştirmelerden önce de bulunduğu belirlenmiştir.
+- ESLint kuralları devre dışı bırakılmamıştır.
+- Production build başarılıdır. JavaScript paket boyutu nedeniyle Vite tarafından paket boyutu uyarısı verilmektedir.
+- Son sürüm için Firefox ve Edge tarayıcılarında kapsamlı uyumluluk testleri gerçekleştirilmemiştir.
+- Son arayüz geliştirmeleri kapsamında makine öğrenmesi modelleri yeniden eğitilmemiş ve model algoritmaları değiştirilmemiştir.
+
+Bu sınırlılıklar gelecekteki bakım ve iyileştirme çalışmaları kapsamında değerlendirilebilir.
+
 **Bu proje akademik amaçlarla geliştirilmiştir. Sunulan analiz ve tahminler yatırım tavsiyesi değildir.**
