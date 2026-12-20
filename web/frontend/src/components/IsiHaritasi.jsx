@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import HisseLogo from './HisseLogo';
 
 // BIST 50 hisseleri için sektör ve yaklaşık ağırlık (kutu büyüklüğü) haritası
 const SEKTOR_HARITASI = {
@@ -236,7 +237,7 @@ export default function IsiHaritasi({ onHisseSec }) {
             style={{
               position: 'relative',
               width: '100%',
-              height: '480px',
+              height: '500px',
               background: '#071b30',
               border: '1px solid rgba(255,255,255,0.08)',
               borderRadius: '8px',
@@ -288,7 +289,13 @@ export default function IsiHaritasi({ onHisseSec }) {
                   <div style={{ position: 'relative', flex: 1 }}>
                     {hisseKutulari.map((h) => {
                       const { bg, text } = renkGetir(h.degisim);
-                      const kucukMu = (sektor.w * h.w) / 100 < 35 || (sektor.h * h.h) / 100 < 40;
+                      const gercekYukseklik = (sektor.h * h.h) / 100;
+                      const gercekGenislik = (sektor.w * h.w) / 100;
+
+                      const yuzdeGoster = gercekYukseklik >= 11 && gercekGenislik >= 7;
+                      const logoGoster = gercekYukseklik >= 8 && gercekGenislik >= 5.5;
+                      const cokDar = gercekYukseklik < 7 || gercekGenislik < 5;
+
                       return (
                         <button
                           key={h.kod}
@@ -312,18 +319,42 @@ export default function IsiHaritasi({ onHisseSec }) {
                             flexDirection: 'column',
                             alignItems: 'center',
                             justifyContent: 'center',
+                            gap: '2px',
                             overflow: 'hidden',
                             transition: 'filter 0.12s ease',
                           }}
                           onMouseEnter={(e) => { e.currentTarget.style.filter = 'brightness(1.1)'; }}
                           onMouseLeave={(e) => { e.currentTarget.style.filter = 'brightness(1)'; }}
                         >
-                          <span style={{ fontWeight: 700, fontSize: kucukMu ? '0.62rem' : '0.82rem', lineHeight: 1.1 }}>
-                            {h.kod}
-                          </span>
-                          {!kucukMu && (
-                            <span style={{ fontSize: '0.72rem', fontWeight: 600, marginTop: '2px' }}>
-                              {h.degisim > 0 ? `+${h.degisim.toFixed(2)}%` : `${h.degisim.toFixed(2)}%`}
+                          {logoGoster ? (
+                            <>
+                              <HisseLogo kod={h.kod} boyut={yuzdeGoster ? 22 : 16} />
+                              <span
+                                style={{
+                                  fontWeight: 700,
+                                  fontSize: yuzdeGoster ? '0.78rem' : '0.68rem',
+                                  lineHeight: 1.05,
+                                  whiteSpace: 'nowrap',
+                                }}
+                              >
+                                {h.kod}
+                              </span>
+                              {yuzdeGoster && (
+                                <span style={{ fontSize: '0.68rem', fontWeight: 600, lineHeight: 1 }}>
+                                  {h.degisim > 0 ? `+${h.degisim.toFixed(2)}%` : `${h.degisim.toFixed(2)}%`}
+                                </span>
+                              )}
+                            </>
+                          ) : (
+                            <span
+                              style={{
+                                fontWeight: 700,
+                                fontSize: cokDar ? '0.58rem' : '0.66rem',
+                                lineHeight: 1,
+                                whiteSpace: 'nowrap',
+                              }}
+                            >
+                              {h.kod}
                             </span>
                           )}
                         </button>

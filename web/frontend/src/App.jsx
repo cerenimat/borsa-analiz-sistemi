@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from 'react'
 import Plot from 'react-plotly.js'
 import { koyuDuzen, koyuEksen } from './plotlyTema';
@@ -12,6 +11,8 @@ import TarihFiltresi from './components/TarihFiltresi';
 import PiyasaDuyguOzeti from './components/PiyasaDuyguOzeti';
 import GirisEkrani from './anaSayfa/GirisEkrani';
 import IsiHaritasi from './components/IsiHaritasi';
+import IsiHaritasiDrawer from './components/IsiHaritasiDrawer';
+import HisseLogo from './components/HisseLogo';
 
 const ikonYollari = { 'logo': 'M3 20V13h4v7M10 20V9h4v11M17 20V5h4v15M3 9l6-5 5 2 7-5', 'home': 'M3 10l9-7 9 7v10h-6v-6H9v6H3z', 'info': 'M12 11v6M12 7h.01M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0', 'chart': 'M4 20V12h4v8M10 20V7h4v13M16 20V3h4v17', 'chat': 'M4 4h16v12H9l-5 4zM8 9h8M8 12h5', 'spark': 'M12 2l2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5z', 'layers': 'M12 3l9 5-9 5-9-5zM3 12l9 5 9-5M3 16l9 5 9-5', 'calendar': 'M4 5h16v16H4zM8 3v4M16 3v4M4 10h16' };
 function ArayuzIkonu({ ad }) { return <svg className="arayuz-ikonu" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={ikonYollari[ad]} /></svg>; }
@@ -754,17 +755,25 @@ function App() {
             className={`hisse-paneli ${menuAcik ? 'menu-acik' : ''}`}
           >
             <div className="hisse-paneli-baslik">
-              <h2>BIST 50</h2>
+  <h2 style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+    <svg width="22" height="15" viewBox="0 0 1200 800" style={{ borderRadius: '2px', flexShrink: 0 }} aria-label="Türkiye Bayrağı">
+      <rect width="1200" height="800" fill="#E30A17" />
+      <circle cx="425" cy="400" r="200" fill="#FFFFFF" />
+      <circle cx="475" cy="400" r="160" fill="#E30A17" />
+      <polygon fill="#FFFFFF" points="583.334,400 764.235,458.779 652.431,304.894 652.431,495.106 764.235,341.221" />
+    </svg>
+    <span>BIST 50</span>
+  </h2>
 
-              <button
-                type="button"
-                className="menu-kapat"
-                aria-label="Hisse menüsünü kapat"
-                onClick={() => setMenuAcik(false)}
-              >
-                ×
-              </button>
-            </div>
+  <button
+    type="button"
+    className="menu-kapat"
+    aria-label="Hisse menüsünü kapat"
+    onClick={() => setMenuAcik(false)}
+  >
+    ×
+  </button>
+</div>
 
 
             <HisseSecimi
@@ -782,12 +791,12 @@ function App() {
             <div className="veri-durumu" role="status"><ArayuzIkonu ad="calendar" /> {seciliHisse ? `Son kayıtlı hisse işlem günü: ${hisseDurumu?.son_islem_gunu || 'Henüz doğrulanamadı'}. Son başarılı fiyat güncellemesi: ${hisseDurumu?.son_guncelleme ? new Date(hisseDurumu.son_guncelleme).toLocaleString('tr-TR', { timeZone: 'Europe/Istanbul' }) : 'Bilinmiyor'}.` : `Son kayıtlı piyasa işlem günü: ${piyasaOzeti?.son_islem_gunu || 'Henüz doğrulanamadı'}.`} Veriler canlı değildir; güncel piyasayı yansıtmayabilir.</div>
             {!seciliHisse && (
               <>
-                <IsiHaritasi
-                  onHisseSec={(sembol) => {
-                    setSeciliHisse(sembol);
-                    setAktifSekme('genel');
-                  }}
-                />
+                <IsiHaritasiDrawer
+  onHisseSec={(sembol) => {
+    setSeciliHisse(sembol);
+    setAktifSekme('genel');
+  }}
+/>
                 <PiyasaDuyguOzeti
                   piyasaOzeti={piyasaOzeti}
                   piyasaOzetiYukleniyor={piyasaOzetiYukleniyor}
@@ -806,7 +815,14 @@ function App() {
 
             {seciliHisse && (
               <div className="hisse-analizi">
-                <div className="hisse-baslik"><div><h2>{seciliHisse}</h2><p>{hisseler.find(h => h.symbol === seciliHisse)?.name}</p></div>
+                <div className="hisse-baslik">
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+                    <HisseLogo kod={seciliHisse} boyut={44} />
+                    <div>
+                      <h2>{seciliHisse}</h2>
+                      <p>{hisseler.find(h => h.symbol === seciliHisse)?.name}</p>
+                    </div>
+                  </div>
                   {!fiyatYukleniyor && fiyatlar.length > 0 && (() => {
                     const son = fiyatlar.at(-1);
                     const onceki = fiyatlar.at(-2);
