@@ -94,6 +94,26 @@ export default function PiyasaHavasi({ veri }) {
           })}
         </div>
       </div>
+      
+      <details className="hava-aciklama">
+        <summary>Nasıl hesaplanır?</summary>
+        <p>Piyasa havası son kapanış gününde iki sinyale bakar:</p>
+        <ul>
+          <li>
+            <strong>Fiyat:</strong> BIST 50 hisselerinin en az %60&apos;ı yükseldiyse olumlu, en fazla %40&apos;ı
+            yükseldiyse olumsuz, arada kalırsa nötr.
+          </li>
+          <li>
+            <strong>Haber duygusu:</strong> Günün BERTurk ortalaması, son 20 işlem gününün ortalamasından en az 0,10
+            yüksekse olumlu, en az 0,10 düşükse olumsuz, arada kalırsa nötr.
+          </li>
+        </ul>
+        <p>
+          En az bir sinyal olumlu ve hiçbiri olumsuz değilse <strong>Açık</strong>; en az biri olumsuz ve hiçbiri olumlu
+          değilse <strong>Kapalı</strong>; sinyaller çelişiyorsa ya da ikisi de nötrse <strong>Parçalı</strong>. O gün
+          için haber yoksa yalnızca fiyata bakılır.
+        </p>
+      </details>
     </section>
   );
 }
