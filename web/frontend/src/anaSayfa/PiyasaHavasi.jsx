@@ -39,7 +39,7 @@ function Barometre({ oran, hava }) {
         {/* Kırmızı: oran ≤ %40, gri: arası, yeşil: oran ≥ %60 (backend'deki eşiklerle aynı) */}
         <path d={yay(2, 70)} fill="none" stroke="#dc2626" strokeWidth="9" strokeLinecap="round" />
         <path d={yay(74, 106)} fill="none" stroke="#94a3b8" strokeWidth="9" />
-        <path d={yay(110, 178)} fill="none" stroke="#059669" strokeWidth="9" strokeLinecap="round" />
+        <path d={yay(110, 178)} fill="none" stroke="#00D06C" strokeWidth="9" strokeLinecap="round" />
         <g className="ibre" style={{ transform: `rotate(${aci}deg)` }}>
           <path d="M64,59 L20,62 L64,65 Z" fill="#f8fafc" />
         </g>
@@ -55,7 +55,7 @@ function Barometre({ oran, hava }) {
 }
 
 export default function PiyasaHavasi({ veri }) {
-  if (!veri) return null;
+  if (!veri) return <div className="hava-yer-tutucu" aria-hidden="true" />;
 
   const { yukselen, dusen, gecmis, duygu, hava, son_islem_gunu: gun } = veri;
   const toplam = yukselen + dusen || 1;
@@ -100,7 +100,7 @@ export default function PiyasaHavasi({ veri }) {
         <div className="gecmis-grafik" role="img" aria-label="Son 10 işlem gününde yükselen hisse oranları">
           {gecmis.map((g) => {
             const o = g.yukselen / (g.yukselen + g.dusen || 1);
-            const renk = o >= 0.6 ? '#059669' : o <= 0.4 ? '#dc2626' : '#94a3b8';
+            const renk = o >= 0.6 ? '#00D06C' : o <= 0.4 ? '#dc2626' : '#94a3b8';
             return (
               <span
                 key={g.tarih}
@@ -120,6 +120,7 @@ export default function PiyasaHavasi({ veri }) {
 
       <details className="hava-aciklama">
         <summary>Nasıl hesaplanır?</summary>
+        <div className="hava-aciklama-icerik">
         <p>Piyasa havası son kapanış gününde iki sinyale bakar:</p>
         <ul>
           <li>
@@ -136,6 +137,7 @@ export default function PiyasaHavasi({ veri }) {
           olumlu değilse <strong>Olumsuz</strong>; sinyaller çelişiyorsa ya da ikisi de nötrse <strong>Karışık</strong>.
           O gün için haber yoksa yalnızca fiyata bakılır.
         </p>
+         </div>
       </details>
     </section>
   );
