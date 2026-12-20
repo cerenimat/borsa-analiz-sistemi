@@ -55,7 +55,7 @@ function Barometre({ oran, hava }) {
 }
 
 export default function PiyasaHavasi({ veri }) {
-  if (!veri) return null;
+  if (!veri) return <div className="hava-yer-tutucu" aria-hidden="true" />;
 
   const { yukselen, dusen, gecmis, duygu, hava, son_islem_gunu: gun } = veri;
   const toplam = yukselen + dusen || 1;
@@ -120,6 +120,7 @@ export default function PiyasaHavasi({ veri }) {
 
       <details className="hava-aciklama">
         <summary>Nasıl hesaplanır?</summary>
+        <div className="hava-aciklama-icerik">
         <p>Piyasa havası son kapanış gününde iki sinyale bakar:</p>
         <ul>
           <li>
@@ -136,6 +137,7 @@ export default function PiyasaHavasi({ veri }) {
           olumlu değilse <strong>Olumsuz</strong>; sinyaller çelişiyorsa ya da ikisi de nötrse <strong>Karışık</strong>.
           O gün için haber yoksa yalnızca fiyata bakılır.
         </p>
+         </div>
       </details>
     </section>
   );

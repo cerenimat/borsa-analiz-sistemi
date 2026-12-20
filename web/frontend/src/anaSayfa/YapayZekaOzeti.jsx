@@ -64,18 +64,18 @@ export default function YapayZekaOzeti({ ozet, onSec }) {
 
       <div className="ozet-kartlari">
         <DuyguKarti
-          baslik="Haberleri en olumlu"
+          baslik="Haber havası olumlu hisseler"
           aciklama={`Son 7 işlem günü · en az ${ozet.en_az_haber} haberi olanlar`}
           hisseler={olumlu}
           onSec={onSec}
         />
         <DuyguKarti
-          baslik="Haberleri en olumsuz"
+          baslik="Haber havası olumsuz hisseler"
           aciklama={`Son 7 işlem günü · en az ${ozet.en_az_haber} haberi olanlar`}
           hisseler={olumsuz}
           onSec={onSec}
         />
-        <DuyguKarti baslik="En çok konuşulan" aciklama="Son 7 işlem günü · haber sayısına göre" hisseler={konusulan} onSec={onSec} />
+        <DuyguKarti baslik="Gündemdeki hisseler" aciklama="Son 7 işlem günü · haber sayısına göre" hisseler={konusulan} onSec={onSec} />
       </div>
 
       <p className="yz-not">
