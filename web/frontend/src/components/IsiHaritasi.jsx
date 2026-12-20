@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import HisseLogo from './HisseLogo';
 
 // BIST 50 hisseleri için sektör ve yaklaşık ağırlık (kutu büyüklüğü) haritası
@@ -132,6 +132,10 @@ function treemapHesapla(ogeler, x, y, w, h) {
   return sonuclar;
 }
 
+// Türkçe sayı biçimi: +%2,43 / −%1,20 / 12,50
+const tr2 = (x) => Number(x).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const yuzde = (x) => `${x > 0 ? '+' : x < 0 ? '−' : ''}%${tr2(Math.abs(x))}`;
+
 // Investing.com tarzı -3% -> 0% -> +3% renk skalası
 function renkGetir(degisim) {
   if (degisim >= 3) return { bg: '#0b6e4f', text: '#ffffff' };
@@ -151,6 +155,21 @@ export default function IsiHaritasi({ onHisseSec }) {
   const [veriler, setVeriler] = useState([]);
   const [yukleniyor, setYukleniyor] = useState(true);
   const [hata, setHata] = useState(null);
+  // Kutunun üzerine gelince ya da Tab ile odaklanınca açılan bilgi kutusu
+  const haritaRef = useRef(null);
+  const [ipucu, setIpucu] = useState(null);
+  const ipucuGoster = (e, h) => {
+    const k = haritaRef.current?.getBoundingClientRect();
+    if (!k) return;
+    const r = e.currentTarget.getBoundingClientRect();
+    setIpucu({
+      h,
+      x: Math.min(Math.max(r.left - k.left + r.width / 2, 90), k.width - 90),
+      altta: r.bottom - k.top + 70 < k.height,
+      y: r.bottom - k.top + 6,
+      ust: r.top - k.top - 6,
+    });
+  };
 
   useEffect(() => {
     let iptal = false;
@@ -233,6 +252,7 @@ export default function IsiHaritasi({ onHisseSec }) {
 
       {!yukleniyor && !hata && sektorBloklari.length > 0 && (
         <>
+          <div ref={haritaRef} style={{ position: 'relative' }}>
           <div
             style={{
               position: 'relative',
@@ -281,7 +301,7 @@ export default function IsiHaritasi({ onHisseSec }) {
                   >
                     <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{sektor.ad} &rsaquo;</span>
                     <span style={{ color: sRenk, marginLeft: '4px' }}>
-                      {sektor.ortDegisim > 0 ? `+${sektor.ortDegisim.toFixed(2)}%` : `${sektor.ortDegisim.toFixed(2)}%`}
+                      {yuzde(sektor.ortDegisim)}
                     </span>
                   </div>
 
@@ -292,15 +312,16 @@ export default function IsiHaritasi({ onHisseSec }) {
                       const gercekYukseklik = (sektor.h * h.h) / 100;
                       const gercekGenislik = (sektor.w * h.w) / 100;
 
-                      const yuzdeGoster = gercekYukseklik >= 11 && gercekGenislik >= 7;
-                      const logoGoster = gercekYukseklik >= 8 && gercekGenislik >= 5.5;
+                      // Önce yüzde, sonra logo: logo yalnızca üçü birden sığıyorsa gösterilir
+                      const yuzdeGoster = gercekYukseklik >= 7 && gercekGenislik >= 6;
+                      const logoGoster = gercekGenislik >= 5.5 && gercekYukseklik >= (yuzdeGoster ? 13 : 9);
                       const cokDar = gercekYukseklik < 7 || gercekGenislik < 5;
 
                       return (
                         <button
                           key={h.kod}
                           type="button"
-                          title={`${h.kod}: ${h.degisim > 0 ? '+' : ''}${h.degisim.toFixed(2)}% (${Number(h.fiyat).toFixed(2)} ₺)`}
+                          aria-label={`${h.kod}: ${yuzde(h.degisim)}, ${tr2(h.fiyat)} lira`}
                           onClick={() => onHisseSec && onHisseSec(h.sembol)}
                           style={{
                             position: 'absolute',
@@ -323,38 +344,25 @@ export default function IsiHaritasi({ onHisseSec }) {
                             overflow: 'hidden',
                             transition: 'filter 0.12s ease',
                           }}
-                          onMouseEnter={(e) => { e.currentTarget.style.filter = 'brightness(1.1)'; }}
-                          onMouseLeave={(e) => { e.currentTarget.style.filter = 'brightness(1)'; }}
+                          onMouseEnter={(e) => { e.currentTarget.style.filter = 'brightness(1.1)'; ipucuGoster(e, h); }}
+                          onMouseLeave={(e) => { e.currentTarget.style.filter = 'brightness(1)'; setIpucu(null); }}
+                          onFocus={(e) => ipucuGoster(e, h)}
+                          onBlur={() => setIpucu(null)}
                         >
-                          {logoGoster ? (
-                            <>
-                              <HisseLogo kod={h.kod} boyut={yuzdeGoster ? 22 : 16} />
-                              <span
-                                style={{
-                                  fontWeight: 700,
-                                  fontSize: yuzdeGoster ? '0.78rem' : '0.68rem',
-                                  lineHeight: 1.05,
-                                  whiteSpace: 'nowrap',
-                                }}
-                              >
-                                {h.kod}
-                              </span>
-                              {yuzdeGoster && (
-                                <span style={{ fontSize: '0.68rem', fontWeight: 600, lineHeight: 1 }}>
-                                  {h.degisim > 0 ? `+${h.degisim.toFixed(2)}%` : `${h.degisim.toFixed(2)}%`}
-                                </span>
-                              )}
-                            </>
-                          ) : (
-                            <span
-                              style={{
-                                fontWeight: 700,
-                                fontSize: cokDar ? '0.58rem' : '0.66rem',
-                                lineHeight: 1,
-                                whiteSpace: 'nowrap',
-                              }}
-                            >
-                              {h.kod}
+                          {logoGoster && <HisseLogo kod={h.kod} boyut={gercekYukseklik >= 16 ? 22 : 16} />}
+                          <span
+                            style={{
+                              fontWeight: 700,
+                              fontSize: cokDar ? '0.58rem' : yuzdeGoster && logoGoster ? '0.78rem' : '0.68rem',
+                              lineHeight: 1.05,
+                              whiteSpace: 'nowrap',
+                            }}
+                          >
+                            {h.kod}
+                          </span>
+                          {yuzdeGoster && (
+                            <span style={{ fontSize: '0.64rem', fontWeight: 600, lineHeight: 1, whiteSpace: 'nowrap' }}>
+                              {yuzde(h.degisim)}
                             </span>
                           )}
                         </button>
@@ -364,6 +372,39 @@ export default function IsiHaritasi({ onHisseSec }) {
                 </div>
               );
             })}
+          </div>
+
+            {ipucu && (
+              <div
+                role="tooltip"
+                style={{
+                  position: 'absolute',
+                  left: ipucu.x,
+                  top: ipucu.altta ? ipucu.y : ipucu.ust,
+                  transform: ipucu.altta ? 'translateX(-50%)' : 'translate(-50%, -100%)',
+                  zIndex: 5,
+                  pointerEvents: 'none',
+                  minWidth: '150px',
+                  padding: '8px 12px',
+                  borderRadius: '8px',
+                  border: '1px solid #17385C',
+                  background: '#061A2E',
+                  boxShadow: '0 10px 24px rgba(0, 0, 0, 0.45)',
+                  color: '#e2e8f0',
+                  fontSize: '0.78rem',
+                  lineHeight: 1.45,
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                <div style={{ fontWeight: 700, color: '#f8fafc' }}>{ipucu.h.kod}</div>
+                <div>
+                  <span style={{ fontWeight: 600, color: ipucu.h.degisim > 0 ? '#00D06C' : ipucu.h.degisim < 0 ? '#F87171' : '#cbd5e1' }}>
+                    {yuzde(ipucu.h.degisim)}
+                  </span>
+                  <span style={{ color: '#8ea0b8' }}> · {tr2(ipucu.h.fiyat)} ₺</span>
+                </div>
+              </div>
+            )}
           </div>
 
           {/* Alt uyarı ve -3% ... +3% renk skalası */}
@@ -381,7 +422,7 @@ export default function IsiHaritasi({ onHisseSec }) {
           >
             <span>Veriler kayıtlı son işlem gününden gösterilmektedir</span>
             <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-              <span>-3%</span>
+              <span>−%3</span>
               <div
                 style={{
                   width: '160px',
@@ -390,7 +431,7 @@ export default function IsiHaritasi({ onHisseSec }) {
                   background: 'linear-gradient(to right, #a8241d, #df6b62, #f5d0cc, #e2e8f0, #cde5da, #5ca98a, #0b6e4f)',
                 }}
               />
-              <span>+3%</span>
+              <span>+%3</span>
             </div>
           </div>
         </>

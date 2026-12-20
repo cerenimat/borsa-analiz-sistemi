@@ -526,3 +526,8 @@ body {
 
 /* --- Klavyeyle gezerken her yerde aynı odak halkası --- */
 .uygulama :is(button, a, input, select, summary, [tabindex]):focus-visible { outline: 2px solid #3D8BFF; outline-offset: 2px; }
+/* Şeffaf header'ın altında kalsın diye güneş ve ay biraz aşağıda */
+.uygulama:has(> .giris-ekrani) :is(.gunes, .gunes-hale, .ay) { translate: 0 88px; }
+@media (max-width: 700px) {
+  .uygulama:has(> .giris-ekrani) :is(.gunes, .gunes-hale, .ay) { translate: 0 120px; }
+}
