@@ -8,7 +8,7 @@ export default function IsiHaritasiDrawer({ onHisseSec }) {
     <div
       style={{
         position: 'fixed',
-        top: '50%',
+        top: 'calc(50% + 40px)',
         right: 0,
         transform: acik
           ? 'translate(0, -50%)'
@@ -62,7 +62,7 @@ export default function IsiHaritasiDrawer({ onHisseSec }) {
       <div
         style={{
           width: 'min(1150px, 88vw)',
-          maxHeight: '92vh',
+          maxHeight: 'calc(100vh - 120px)',
           overflowY: 'auto',
           background: '#0A2540',
           border: '1px solid rgba(255, 255, 255, 0.14)',
