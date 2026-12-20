@@ -11,8 +11,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from web.main import bist_ortalamasi, piyasa_havasi  # noqa: E402
+from web.main import bist_ortalamasi, haber_duygusu_ozeti, piyasa_havasi  # noqa: E402
 
+SEMA = Path(__file__).resolve().parent.parent / "data_collection" / "schema.sql"
 
 def test_piyasa_havasi():
     # (yükselen, düşen, duygu farkı) -> beklenen hava
@@ -85,10 +86,63 @@ def test_eksik_gun_ve_bos_veri():
     assert bist_ortalamasi(make_db([])) == []
     assert bist_ortalamasi(make_db([("A", "2026-11-02", 10, 10)])) == []
 
+def sema_db() -> sqlite3.Connection:
+    """Gerçek şemayla (tablolar ve görünümler) bellekte boş bir veritabanı."""
+    conn = sqlite3.connect(":memory:")
+    conn.row_factory = sqlite3.Row
+    conn.executescript(SEMA.read_text(encoding="utf-8"))
+    return conn
+
+
+def icerik_ekle(conn, sembol, tur, gun, puan, sirket_bildirimi=None):
+    """Tek içerik + hisse bağlantısı + BERTurk puanı ekler."""
+    cur = conn.execute(
+        """INSERT INTO contents (type, source, text, published_at, trading_date, is_company_notice)
+           VALUES (?, 'test', 'metin', ?, ?, ?)""",
+        (tur, f"{gun}T12:00:00+03:00", gun, sirket_bildirimi),
+    )
+    conn.execute("INSERT INTO content_symbols VALUES (?, ?)", (cur.lastrowid, sembol))
+    etiket = "positive" if puan > 0 else "negative" if puan < 0 else "neutral"
+    conn.execute("INSERT INTO sentiments (content_id, model, label, score) VALUES (?, 'BERTurk', ?, ?)",
+                 (cur.lastrowid, etiket, puan))
+
+
+def test_haber_duygusu():
+    conn = sema_db()
+    for sembol in ("A", "B", "C"):
+        conn.execute("INSERT INTO stocks (symbol, name, yahoo_symbol) VALUES (?, ?, ?)",
+                     (sembol, f"{sembol} Şirketi", f"{sembol}.IS"))
+    # 8 işlem günü (1-10 Aralık, hafta sonu yok)
+    gunler = ["2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04",
+              "2026-12-05", "2026-12-08", "2026-12-09", "2026-12-10"]
+    for gun in gunler:
+        conn.execute("INSERT INTO prices VALUES ('A', ?, 10, 10, 10, 10, 10, 0)", (gun,))
+
+    # A: son gün 3 haber (ortalama 0,6); 1 Aralık'taki haber 7 günlük pencerenin dışında kalmalı
+    for puan in (0.9, 0.6, 0.3):
+        icerik_ekle(conn, "A", "news", "2026-12-10", puan)
+    icerik_ekle(conn, "A", "news", "2026-12-01", -1.0)
+    # Yorumlar haber sayılmaz
+    icerik_ekle(conn, "A", "comment", "2026-12-10", -1.0)
+    # B: 1 haber; şirket bildirimi olmayan KAP duyurusu (borsa duyurusu) sayılmaz
+    icerik_ekle(conn, "B", "news", "2026-12-09", -0.5)
+    icerik_ekle(conn, "B", "kap", "2026-12-09", -1.0, sirket_bildirimi=0)
+
+    ozet = haber_duygusu_ozeti(conn)
+    assert ozet["baslangic"] == "2026-12-02" and ozet["bitis"] == "2026-12-10", ozet
+    assert ozet["haber"] == 4, ozet
+    hisseler = {h["sembol"]: h for h in ozet["hisseler"]}
+    assert set(hisseler) == {"A", "B"}, hisseler          # C'nin haberi yok
+    assert hisseler["A"]["puan"] == 0.6 and hisseler["A"]["haber"] == 3, hisseler["A"]
+    assert hisseler["B"]["puan"] == -0.5 and hisseler["B"]["haber"] == 1, hisseler["B"]
+
+    # Hiç haber yoksa None döner
+    assert haber_duygusu_ozeti(sema_db()) is None
 
 if __name__ == "__main__":
     test_piyasa_havasi()
     test_bist_ortalamasi()
     test_bolunme()
     test_eksik_gun_ve_bos_veri()
+    test_haber_duygusu()
     print("Tüm ana sayfa testleri geçti.")
