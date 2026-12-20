@@ -728,17 +728,26 @@ def ana_sayfa_hesapla():
         "hava": piyasa_havasi(bugun["yukselen"], bugun["dusen"], duygu_farki),
         "hisseler": hisseler,
         "ortalama": ortalama,
-        "istatistik": istatistik,
+      "istatistik": istatistik,
         "haber_duygusu": haber_duygusu,
     }
+
+
+def _salt_okunur_baglanti(db_yolu):
+    uri = f"{Path(db_yolu).resolve().as_uri()}?mode=ro"
+    try:
+        conn = sqlite3.connect(uri, uri=True)
+    except sqlite3.Error:
+        conn = _salt_okunur_baglanti(db_yolu)
+    return conn
+
+
 @app.get("/isi-haritasi")
 def isi_haritasi():
-    import sqlite3
     from pathlib import Path
 
     db_yolu = Path(__file__).resolve().parent.parent / "data" / "borsa.db"
-    conn = sqlite3.connect(db_yolu)
-    conn.row_factory = sqlite3.Row
+    conn = _salt_okunur_baglanti(db_yolu)
     cur = conn.cursor()
 
     try:
@@ -748,7 +757,9 @@ def isi_haritasi():
                 symbol,
                 date,
                 close,
-                ROW_NUMBER() OVER (PARTITION BY symbol ORDER BY date DESC) AS rn
+                ROW_NUMBER() OVER (
+                    PARTITION BY symbol ORDER BY date DESC
+                ) AS rn
             FROM prices
         )
         SELECT
@@ -773,9 +784,9 @@ def isi_haritasi():
     finally:
         conn.close()
 
-# Ana sayfa verisi günde bir kez değişir: sonucu sakla, veritabanı dosyası değişince yeniden hesapla.
-_ana_sayfa_onbellek = {"surum": None, "veri": None}
 
+# Ana sayfa verisi günde bir kez değişir: sonucu sakla, veritabanı değişince yeniden hesapla.
+_ana_sayfa_onbellek = {"surum": None, "veri": None}
 
 @app.get("/ana-sayfa")
 def ana_sayfa_ozeti():
