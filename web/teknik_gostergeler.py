@@ -11,6 +11,7 @@ def hareketli_ortalama_hesapla(fiyatlar, periyot):
 
     return sonuclar
 
+
 def rsi_degeri_hesapla(ortalama_kazanc, ortalama_kayip):
     if ortalama_kazanc == 0 and ortalama_kayip == 0:
         return 50.0
