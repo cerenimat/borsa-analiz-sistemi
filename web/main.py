@@ -717,3 +717,6 @@ def ana_sayfa_ozeti():
         "istatistik": istatistik,
         "haber_duygusu": haber_duygusu,
     }
+@app.get("/isi-haritasi")
+def isi_haritasi():
+    ...
