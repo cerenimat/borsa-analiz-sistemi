@@ -59,7 +59,7 @@ def hisse_fiyatlari(
         # Teknik göstergeler için tüm geçmiş fiyatları alıyoruz.
         veriler = db.execute(
             """
-            SELECT date, close, volume
+            SELECT date, open, high, low, close, volume
             FROM prices
             WHERE symbol = ?
             ORDER BY date ASC
@@ -441,16 +441,18 @@ def piyasa_duygu_ozeti():
 # --- Ana sayfa: piyasa havası ---
 
 
-# Yükselen hisse oranı bu değerin üstündeyse fiyat sinyali olumlu, altındaysa olumsuz.
+# Yükselen hisse oranına göre olumlu veya olumsuz
+# fiyat sinyali belirlenir.
 YUKSELEN_OLUMLU = 0.60
 YUKSELEN_OLUMSUZ = 0.40
 
-# Günün haber duygusu, son 20 günün ortalamasından bu kadar farklıysa sinyal verir.
+# Günün haber duygusunun son 20 günlük ortalamadan
+# ne kadar farklı olması gerektiğini belirler.
 DUYGU_ESIK = 0.10
 
 
 def piyasa_havasi(yukselen, dusen, duygu_farki):
-    """Fiyat ve duygu sinyallerinden 'acik', 'parcali' ya da 'kapali' döndürür."""
+    """Fiyat ve duygu sinyallerinden piyasa havasını döndürür."""
     toplam = yukselen + dusen
     oran = yukselen / toplam if toplam else 0.5
 
@@ -526,7 +528,9 @@ def bist_ortalamasi(conn, gun_sayisi=ORTALAMA_GUN):
             adet += 1
 
         if adet:
-            acilis, yuksek, dusuk, kapanis = ((t / adet - 1) * 100 for t in toplam)
+            acilis, yuksek, dusuk, kapanis = (
+                (t / adet - 1) * 100 for t in toplam
+            )
             mumlar.append({
                 "tarih": gun,
                 "acilis": round(acilis, 2),
@@ -539,7 +543,8 @@ def bist_ortalamasi(conn, gun_sayisi=ORTALAMA_GUN):
 
 
 def veri_istatistikleri(db):
-    """Ana sayfadaki sayılar: hisse, içerik ve duygu puanı adedi, fiyat verisinin başladığı gün."""
+    """Ana sayfadaki hisse, içerik ve duygu puanı adetleri
+    ile fiyat verisinin başladığı gün."""
     satir = db.execute(
         """
         SELECT
@@ -557,15 +562,21 @@ EN_AZ_HABER = 3
 
 
 def haber_duygusu_ozeti(db, gun_sayisi=DUYGU_GUN):
-    """Son N işlem gününde hisse başına BERTurk haber duygusu (ağırlıklı ortalama) ve haber sayısı."""
+    """Son N işlem gününde hisse başına BERTurk haber duygusu
+    (ağırlıklı ortalama) ve haber sayısı."""
     son = db.execute(
-        "SELECT MAX(trading_date) FROM daily_sentiment WHERE model = 'BERTurk' AND news_count > 0"
+        """
+        SELECT MAX(trading_date)
+        FROM daily_sentiment
+        WHERE model = 'BERTurk' AND news_count > 0
+        """
     ).fetchone()[0]
     if son is None:
         return None
 
     gunler = [satir[0] for satir in db.execute(
-        "SELECT date FROM trading_days WHERE date <= ? ORDER BY date DESC LIMIT ?",
+        "SELECT date FROM trading_days "
+        "WHERE date <= ? ORDER BY date DESC LIMIT ?",
         (son, gun_sayisi)
     )]
 
@@ -686,7 +697,9 @@ def ana_sayfa_ozeti():
             "sembol": sembol,
             "ad": son["name"],
             "kapanis": son["close"],
-            "degisim_yuzde": round((son["close"] / onceki["close"] - 1) * 100, 2),
+            "degisim_yuzde": round(
+                (son["close"] / onceki["close"] - 1) * 100, 2
+            ),
             "hacim_tl": round(son["close"] * son["volume"]),
             "seri": [round(s["close"], 2) for s in satirlar[-20:]],
         })
@@ -694,7 +707,9 @@ def ana_sayfa_ozeti():
     # 4) Duygu: son günün değeri, önceki 20 günün ortalamasına göre farkı.
     gunluk_duygu = {s["trading_date"]: s["ortalama"] for s in duygular}
     bugun_duygu = gunluk_duygu.get(son_gun)
-    onceki_duygular = [gunluk_duygu[g] for g in gunler[1:] if g in gunluk_duygu]
+    onceki_duygular = [
+        gunluk_duygu[g] for g in gunler[1:] if g in gunluk_duygu
+    ]
 
     duygu_farki = None
     if bugun_duygu is not None and onceki_duygular:
