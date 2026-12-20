@@ -1,4 +1,5 @@
-
+const tl = (x) => x.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const yuzde = (x) => `${x < 0 ? '−' : ''}%${tl(Math.abs(x))}`;
 function FinansalOzet({ finansalOzet }) {
   return (
     <section className="finansal-ozet">
@@ -21,7 +22,7 @@ function FinansalOzet({ finansalOzet }) {
             }}
           >
             {finansalOzet.donemGetirisi !== null
-              ? `%${finansalOzet.donemGetirisi.toFixed(2)}`
+              ? yuzde(finansalOzet.donemGetirisi)
               : 'Yetersiz veri'}
           </strong>
         </div>
@@ -29,14 +30,14 @@ function FinansalOzet({ finansalOzet }) {
         <div className="finansal-kart">
           <span>En Yüksek Kapanış</span>
           <strong>
-            {finansalOzet.enYuksekFiyat.toFixed(2)} TL
+            {tl(finansalOzet.enYuksekFiyat)} TL
           </strong>
         </div>
 
         <div className="finansal-kart">
           <span>En Düşük Kapanış</span>
           <strong>
-            {finansalOzet.enDusukFiyat.toFixed(2)} TL
+            {tl(finansalOzet.enDusukFiyat)} TL
           </strong>
         </div>
 
@@ -54,7 +55,7 @@ function FinansalOzet({ finansalOzet }) {
           <span>Günlük Volatilite</span>
           <strong>
             {finansalOzet.volatilite !== null
-              ? `%${finansalOzet.volatilite.toFixed(2)}`
+              ? yuzde(finansalOzet.volatilite)
               : 'Yetersiz veri'}
           </strong>
         </div>

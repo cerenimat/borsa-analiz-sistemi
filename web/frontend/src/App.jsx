@@ -84,6 +84,7 @@ function App() {
   }, [seciliHisse])
   const hisseDurumu = veriDurumu?.sembol === seciliHisse ? veriDurumu : null
   useEffect(() => { setGrafikAraligi(null) }, [seciliHisse, baslangicTarihi, bitisTarihi])
+  useEffect(() => { window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }) }, [seciliHisse])
   function grafikDegisti(e) {
     if (e['xaxis.autorange'] === true) setGrafikAraligi(null)
     else if (Array.isArray(e['xaxis.range'])) setGrafikAraligi(e['xaxis.range'])
@@ -1312,40 +1313,40 @@ function App() {
                                       <th>
                                         Doğruluk (Accuracy){' '}
                                         <span
-                                          title="Tüm tahminler içinde doğru tahminlerin oranıdır."
+                                         tabIndex={0} className="bilgi-ipucu" data-ipucu=" Tüm tahminler içinde doğru tahminlerin oranıdır."
                                           style={{ cursor: 'help', color: '#8ea0b8' }}
                                         >
-                                          ⓘ
+                                          <ArayuzIkonu ad="info" />
                                         </span>
                                       </th>
 
                                       <th>
                                         Kesinlik (Precision){' '}
                                         <span
-                                          title="Yükseliş olarak tahmin edilen örneklerin ne kadarının gerçekten yükseliş olduğunu gösterir."
+                                          tabIndex={0} className="bilgi-ipucu" data-ipucu="Yükseliş olarak tahmin edilen örneklerin ne kadarının gerçekten yükseliş olduğunu gösterir."
                                           style={{ cursor: 'help', color: '#8ea0b8' }}
                                         >
-                                          ⓘ
+                                          <ArayuzIkonu ad="info" />
                                         </span>
                                       </th>
 
                                       <th>
                                         Duyarlılık (Recall){' '}
                                         <span
-                                          title="Gerçekleşen yükselişlerin ne kadarının model tarafından doğru tespit edildiğini gösterir."
+                                          tabIndex={0} className="bilgi-ipucu" data-ipucu="Gerçekleşen yükselişlerin ne kadarının model tarafından doğru tespit edildiğini gösterir."
                                           style={{ cursor: 'help', color: '#8ea0b8' }}
                                         >
-                                          ⓘ
+                                          <ArayuzIkonu ad="info" />
                                         </span>
                                       </th>
 
                                       <th>
                                         F1 Skoru{' '}
                                         <span
-                                          title="Kesinlik ve duyarlılık değerlerinin harmonik ortalamasıdır."
+                                          tabIndex={0} className="bilgi-ipucu" data-ipucu="Kesinlik ve duyarlılık değerlerinin harmonik ortalamasıdır."
                                           style={{ cursor: 'help', color: '#8ea0b8' }}
                                         >
-                                          ⓘ
+                                          <ArayuzIkonu ad="info" />
                                         </span>
                                       </th>
                                     </tr>

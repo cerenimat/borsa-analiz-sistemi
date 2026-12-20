@@ -474,3 +474,55 @@ body {
 /* Seçili sekme: yalnızca alt çizgi, fareyle tıklayınca odak çerçevesi yok */
 .uygulama .sekme-menusu button.aktif { border-color: transparent; border-bottom-color: #3D8BFF; }
 .uygulama .sekme-menusu button:focus:not(:focus-visible) { outline: none; }
+/* --- Metrik açıklamaları (ⓘ): anında açılan ipucu --- */
+.uygulama .bilgi-ipucu { position: relative; display: inline-block; border-radius: 50%; outline: none; }
+.uygulama .bilgi-ipucu:hover, .uygulama .bilgi-ipucu:focus-visible { color: #3D8BFF !important; }
+.uygulama .bilgi-ipucu::after {
+  content: attr(data-ipucu);
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 8px);
+  z-index: 50;
+  width: max-content;
+  max-width: 240px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid #17385C;
+  background: #061A2E;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.4);
+  color: #e2e8f0;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.45;
+  text-align: left;
+  white-space: normal;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, -4px);
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+.uygulama .bilgi-ipucu:hover::after,
+.uygulama .bilgi-ipucu:focus::after { opacity: 1; transform: translate(-50%, 0); }
+.uygulama .bilgi-ipucu { display: inline-flex; vertical-align: -3px; }
+.uygulama .bilgi-ipucu .arayuz-ikonu { width: 16px; height: 16px; display: block; }
+/* --- Yükleniyor göstergesi --- */
+.uygulama .yukleniyor { display: flex; align-items: center; gap: 10px; color: #8ea0b8; }
+.uygulama .yukleniyor::before {
+  content: "";
+  width: 16px;
+  height: 16px;
+  flex: none;
+  border-radius: 50%;
+  border: 2px solid #17385C;
+  border-top-color: #3D8BFF;
+  animation: donme 0.8s linear infinite;
+}
+@keyframes donme { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .uygulama .yukleniyor::before { animation-duration: 2.4s; } }
+
+/* --- Finansal kartların üst çizgileri: yeni palet --- */
+.uygulama .finansal-ozet .finansal-kart:nth-child(1) { border-top-color: #00D06C; }
+.uygulama .finansal-ozet .finansal-kart:nth-child(2) { border-top-color: #3D8BFF; }
+
+/* --- Klavyeyle gezerken her yerde aynı odak halkası --- */
+.uygulama :is(button, a, input, select, summary, [tabindex]):focus-visible { outline: 2px solid #3D8BFF; outline-offset: 2px; }
