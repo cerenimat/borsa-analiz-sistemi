@@ -614,8 +614,7 @@ def haber_duygusu_ozeti(db, gun_sayisi=DUYGU_GUN):
     }
 
 
-@app.get("/ana-sayfa")
-def ana_sayfa_ozeti():
+def ana_sayfa_hesapla():
     with veritabani_baglantisi() as db:
         # Son 21 işlem günü: 20 günlük seri + değişim için bir önceki gün.
         gunler = [
@@ -732,3 +731,16 @@ def ana_sayfa_ozeti():
         "istatistik": istatistik,
         "haber_duygusu": haber_duygusu,
     }
+
+
+# Ana sayfa verisi günde bir kez değişir: sonucu sakla, veritabanı dosyası değişince yeniden hesapla.
+_ana_sayfa_onbellek = {"surum": None, "veri": None}
+
+
+@app.get("/ana-sayfa")
+def ana_sayfa_ozeti():
+    surum = VERITABANI.stat().st_mtime_ns
+    if _ana_sayfa_onbellek["surum"] != surum:
+        _ana_sayfa_onbellek["veri"] = ana_sayfa_hesapla()
+        _ana_sayfa_onbellek["surum"] = surum
+    return _ana_sayfa_onbellek["veri"]

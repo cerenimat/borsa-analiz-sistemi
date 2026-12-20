@@ -41,7 +41,7 @@
   padding: 0 20px;
   border: 0;
   border-radius: 10px;
-  background: #2563eb;
+  background: #0066FF;
   color: #ffffff;
   font: inherit;
   font-weight: 600;
@@ -49,7 +49,7 @@
   cursor: pointer;
 }
 .arama-kutusu button:hover {
-  background: #1d4ed8;
+  background: #0052CC;
 }
 .arama-kutusu:focus-within {
   box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.6), 0 14px 40px rgba(0, 0, 0, 0.35);
@@ -135,7 +135,7 @@
   cursor: pointer;
 }
 .populer button:hover {
-  border-color: #60a5fa;
+  border-color: #3D8BFF;
 }
 
 /* --- Piyasa havası paneli --- */
@@ -168,7 +168,7 @@
 .hava-ust span { color: #94a3b8; }
 .hava-adi { margin: 2px 0 0; font-size: 24px; font-weight: 700; color: #ffffff; }
 .oran-cubugu { margin-top: 10px; display: flex; height: 8px; border-radius: 999px; overflow: hidden; background: #1e293b; }
-.oran-cubugu .yukselen { background: #059669; }
+.oran-cubugu .yukselen { background: #00D06C; }
 .oran-cubugu .dusen { background: #dc2626; }
 .oran-yazi { margin-top: 6px; display: flex; justify-content: space-between; font-size: 13px; font-variant-numeric: tabular-nums; }
 .oran-yazi .artis { color: #6ee7b7; }
@@ -226,7 +226,7 @@
 }
 .seans-nokta { width: 7px; height: 7px; border-radius: 50%; background: #94a3b8; }
 .seans-nokta.safak { background: #fbbf24; }
-.seans-nokta.gunduz { background: #34d399; }
+.seans-nokta.gunduz { background: #00D06C; }
 .seans-nokta.aksam { background: #fb923c; }
 .giris-baslik { margin: 0; font-size: clamp(40px, 6vw, 76px); line-height: 1.02; letter-spacing: -0.035em; font-weight: 800; }
 .giris-baslik span { color: #93c5fd; }
@@ -251,7 +251,7 @@
 
 /* Üst menü: fare üstündeyken hafif vurgu, seçiliyken belirgin mavi (seçili olan ayırt edilsin) */
 .sayfa-navigasyonu button:not(.aktif):hover { background: rgba(255, 255, 255, 0.08); }
-.sayfa-navigasyonu button.aktif { background: #2563eb; color: #ffffff; }
+.sayfa-navigasyonu button.aktif { background: #0066FF; color: #ffffff; }
 
 /* Üst menü: seçili düğme basılı görünmesin; sadece fare üstündeyken hafif vurgu */
 .sayfa-navigasyonu button.aktif { background: transparent; color: #dbeafe; }
@@ -300,7 +300,62 @@
 .hava-aciklama strong { color: #ffffff; }
 
 /* Haber duygusu yorumu ve son 10 günün tarih aralığı */
-.duygu-yazi .artis { color: #34d399; }
+.duygu-yazi .artis { color: #00D06C; }
 .duygu-yazi .dusus { color: #f87171; }
 .duygu-yazi small { color: #8ea0b8; font-size: 12px; }
 .gecmis-tarih { display: flex; justify-content: space-between; margin-top: 4px; font-size: 11px; color: #8ea0b8; }
+
+/* --- Piyasa havası: yüklenirken yer tutucu, gelince giriş animasyonu --- */
+.hava-yer-tutucu {
+  margin-top: 24px;
+  width: min(680px, 100%);
+  height: 200px;
+  border-radius: 16px;
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  background: linear-gradient(100deg, rgba(16, 27, 45, 0.6) 30%, rgba(40, 58, 88, 0.6) 50%, rgba(16, 27, 45, 0.6) 70%);
+  background-size: 300% 100%;
+  animation: yer-tutucu-parla 1.4s ease-in-out infinite;
+}
+@keyframes yer-tutucu-parla { from { background-position: 100% 0; } to { background-position: 0 0; } }
+
+.piyasa-havasi { animation: hava-gel 0.5s ease-out both; }
+@keyframes hava-gel { from { opacity: 0; transform: translateY(12px); } }
+
+.piyasa-havasi .ibre { animation: ibre-don 1s ease-out 0.2s both; }
+@keyframes ibre-don { from { transform: rotate(0deg); } }
+
+.piyasa-havasi .oran-cubugu span { animation: cubuk-dol 0.8s ease-out 0.2s both; }
+@keyframes cubuk-dol { from { width: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .hava-yer-tutucu, .piyasa-havasi, .piyasa-havasi .ibre, .piyasa-havasi .oran-cubugu span { animation: none; }
+}
+/* --- "Nasıl hesaplanır?" açıklaması: paneli uzatmadan altında açılsın --- */
+.piyasa-havasi:has(.hava-aciklama[open]) { z-index: 30; }
+.hava-aciklama-icerik {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + 8px);
+  padding: 14px 18px;
+  border-radius: 16px;
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  background: rgba(6, 18, 34, 0.96);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+  text-align: left;
+  animation: aciklama-ac 0.2s ease-out both;
+}
+@keyframes aciklama-ac { from { opacity: 0; transform: translateY(-6px); } }
+@media (prefers-reduced-motion: reduce) { .hava-aciklama-icerik { animation: none; } }
+/* Açıklama kartı: daha küçük, hisse bandının üstünde bitsin */
+.hava-aciklama-icerik {
+  top: calc(100% + 6px);
+  padding: 10px 14px;
+  font-size: 12px;
+  line-height: 1.45;
+}
+.hava-aciklama-icerik p { margin: 0; }
+.hava-aciklama-icerik p + ul, .hava-aciklama-icerik ul + p { margin-top: 6px; }
+.hava-aciklama-icerik ul { margin: 6px 0 0; padding-left: 16px; }
+.hava-aciklama-icerik li + li { margin-top: 2px; }

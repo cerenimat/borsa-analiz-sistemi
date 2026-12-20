@@ -5,19 +5,19 @@
  * Kaldırmak için: GirisEkrani.jsx'teki import satırını silmek yeter.
  *
  * Palet
- *   zemin #0b1220 · kart #101b2d · kart üstü #15233a · kenarlık #1e2d45
+ *   zemin #061A2E · kart #0A2540 · kart üstü #0F3050 · kenarlık #17385C
  *   metin #e2e8f0 · başlık #f8fafc · ikincil #8ea0b8
- *   vurgu #60a5fa · düğme #2563eb · artış #34d399 · azalış #f87171 · uyarı #fbbf24
+ *   vurgu #3D8BFF · düğme #0066FF · artış #00D06C · azalış #f87171 · uyarı #fbbf24
  */
 
 :root {
   color-scheme: dark;
   color: #e2e8f0;
-  background: #0b1220;
+  background: #061A2E;
 }
 
 body {
-  background: #0b1220;
+  background: #061A2E;
 }
 
 .uygulama a {
@@ -37,19 +37,19 @@ body {
 .uygulama .tarih-filtresi,
 .uygulama .teknik-gosterge-secimleri,
 .uygulama .fiyat-tablosu {
-  background: #101b2d;
-  border-color: #1e2d45;
+  background: #0A2540;
+  border-color: #17385C;
   box-shadow: none;
 }
 
 .uygulama .tahmin-karti,
 .uygulama .icerik-karti {
-  background: #15233a;
-  border-color: #1e2d45;
+  background: #0F3050;
+  border-color: #17385C;
 }
 
 .uygulama .tahmin-karti {
-  border-top-color: #2563eb;
+  border-top-color: #0066FF;
 }
 
 .uygulama .js-plotly-plot {
@@ -81,7 +81,7 @@ body {
 
 .uygulama .yatirim-uyarisi,
 .uygulama .hakkinda-alani section {
-  border-color: #1e2d45;
+  border-color: #17385C;
 }
 
 /* --- Form öğeleri ve düğmeler ---
@@ -89,7 +89,7 @@ body {
    üst menü kendi stillerini korur. */
 .uygulama .calisma-alani input:not([type=checkbox]),
 .uygulama .calisma-alani select {
-  background: #0b1220;
+  background: #061A2E;
   color: #e2e8f0;
   border-color: #2a3b55;
 }
@@ -103,7 +103,7 @@ body {
 }
 
 .uygulama .calisma-alani button {
-  background: #15233a;
+  background: #0F3050;
   color: #bfdbfe;
   border-color: #2a3b55;
 }
@@ -114,13 +114,13 @@ body {
 
 .uygulama .calisma-alani .filtre-uygula,
 .uygulama .calisma-alani .hizli-tarihler button[aria-pressed=true] {
-  background: #2563eb;
+  background: #0066FF;
   color: #ffffff;
-  border-color: #2563eb;
+  border-color: #0066FF;
 }
 
 .uygulama .calisma-alani .filtre-uygula:hover {
-  background: #1d4ed8;
+  background: #0052CC;
 }
 
 /* --- Hisse listesi (düğme kurallarından sonra gelmeli) --- */
@@ -136,7 +136,7 @@ body {
 }
 
 .uygulama .calisma-alani .hisse-listesi button:hover {
-  background: #15233a;
+  background: #0F3050;
 }
 
 .uygulama .calisma-alani .hisse-listesi button.aktif,
@@ -159,8 +159,8 @@ body {
 }
 
 .uygulama .sekme-menusu button.aktif {
-  color: #60a5fa;
-  border-bottom-color: #60a5fa;
+  color: #3D8BFF;
+  border-bottom-color: #3D8BFF;
 }
 
 /* --- Bilgi ve uyarı kutuları --- */
@@ -171,7 +171,7 @@ body {
 }
 
 .uygulama .veri-durumu .arayuz-ikonu {
-  color: #60a5fa;
+  color: #3D8BFF;
 }
 
 .uygulama .tahmin-uyarisi {
@@ -195,22 +195,22 @@ body {
 }
 
 .uygulama th {
-  background: #15233a;
+  background: #0F3050;
   color: #b6c8e0;
 }
 
 .uygulama th,
 .uygulama td {
-  border-bottom-color: #1e2d45;
+  border-bottom-color: #17385C;
 }
 
 .uygulama tbody tr:hover {
-  background: #15233a;
+  background: #0F3050;
 }
 
 /* Kaydırma çubukları koyu temaya uysun */
 .uygulama {
-  scrollbar-color: #2a3b55 #0b1220;
+  scrollbar-color: #2a3b55 #061A2E;
 }
 
 .uygulama .hisse-listesi {
@@ -279,7 +279,7 @@ body {
     z-index: 1001;
     padding: 18px;
     border-radius: 0 12px 12px 0;
-    background: #101b2d;
+    background: #0A2540;
     box-shadow: 8px 0 30px rgba(0, 0, 0, 0.35);
     overflow-y: auto;
   }
@@ -297,7 +297,7 @@ body {
     height: 34px;
     padding: 0;
     font-size: 25px;
-    background: #15233a;
+    background: #0F3050;
     color: #e2e8f0;
     border: 1px solid #2a3b55;
     border-radius: 7px;
@@ -335,3 +335,142 @@ body {
     transform: translateX(0);
   }
 }
+
+/* --- Model performansı: teknik detaylar --- */
+.uygulama .model-performansi button[aria-expanded] { margin: 8px 0 20px; }
+.uygulama .model-performansi button[aria-expanded] + div > h3 { margin: 0 0 6px; }
+.uygulama .model-performansi table { margin-top: 12px; }
+
+/* App.jsx'te satır içi yazılmış gri yazılar koyu zeminde okunsun */
+.uygulama [style*="#6b7280"] { color: #8ea0b8 !important; }
+/* --- Açılır menüler (model seçimi vb.) --- */
+.uygulama .calisma-alani select {
+  appearance: none;
+  -webkit-appearance: none;
+  min-height: 40px;
+  padding: 8px 40px 8px 14px;
+  border: 1px solid #2a3b55;
+  border-radius: 10px;
+  background-color: #0F3050;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%233D8BFF' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  color: #e2e8f0;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+.uygulama .calisma-alani select:hover { background-color: #1c2e4a; border-color: #3b5478; }
+.uygulama .calisma-alani select:focus-visible {
+  outline: none;
+  border-color: #3D8BFF;
+  box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.25);
+}
+.uygulama .calisma-alani select option { background: #0A2540; color: #e2e8f0; }
+.uygulama .calisma-alani label:has(> select) {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: #8ea0b8;
+  font-size: 14px;
+  margin: 4px 0 14px;
+}
+/* Karışıklık matrisi başlığı: üstteki tablodan ayrılsın */
+.uygulama .model-performansi div:has(> label > select) > h3 { margin-top: 32px; }
+/* --- Analiz sayfası: açılış animasyonu --- */
+@keyframes analiz-gel { from { opacity: 0; transform: translateY(10px); } }
+
+.uygulama .calisma-alani .veri-durumu,
+.uygulama .calisma-alani .hisse-baslik,
+.uygulama .calisma-alani .tarih-filtresi,
+.uygulama .calisma-alani .sekme-menusu,
+.uygulama .calisma-alani .analiz-paneli,
+.uygulama .calisma-alani .model-performansi,
+.uygulama .calisma-alani .grafik-karti {
+  animation: analiz-gel 0.4s ease-out both;
+}
+.uygulama .calisma-alani .hisse-baslik { animation-delay: 0.06s; }
+.uygulama .calisma-alani .tarih-filtresi { animation-delay: 0.12s; }
+.uygulama .calisma-alani .sekme-menusu { animation-delay: 0.18s; }
+.uygulama .calisma-alani .analiz-paneli,
+.uygulama .calisma-alani .model-performansi,
+.uygulama .calisma-alani .grafik-karti { animation-delay: 0.24s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .uygulama .calisma-alani * { animation: none !important; }
+}
+/* --- Hisse başlığı: fiyat, günlük değişim, gün aralığı --- */
+.uygulama .son-fiyat-satir { display: flex; align-items: baseline; justify-content: flex-end; gap: 10px; }
+.uygulama .son-fiyat .artis { color: #00D06C; font-weight: 600; }
+.uygulama .son-fiyat .dusus { color: #f87171; font-weight: 600; }
+.uygulama .son-fiyat .gun-araligi { display: block; margin-top: 4px; color: #8ea0b8; }
+@media (max-width: 800px) { .uygulama .son-fiyat-satir { justify-content: flex-start; } }
+/* --- Üst bar: logo ve başlık ana sayfaya döner --- */
+.uygulama a.marka { color: inherit; text-decoration: none; border-radius: 10px; cursor: pointer; }
+.uygulama a.marka:hover h1 { color: #bfdbfe; }
+.uygulama a.marka:focus-visible { outline: 2px solid #3D8BFF; outline-offset: 4px; }
+/* --- Ana sayfada şeffaf header: gökyüzü en üste kadar uzansın --- */
+.uygulama:has(> .giris-ekrani) { position: relative; }
+.uygulama:has(> .giris-ekrani) > .ust-bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 20;
+  background: linear-gradient(to bottom, rgba(4, 10, 22, 0.45), rgba(4, 10, 22, 0));
+  box-shadow: none;
+  border: 0;
+}
+.uygulama:has(> .giris-ekrani) > .giris-ekrani { min-height: max(760px, 100vh); }
+.uygulama:has(> .giris-ekrani) .giris-icerik { padding-top: 112px; }
+@media (max-width: 700px) {
+  .uygulama:has(> .giris-ekrani) .giris-icerik { padding-top: 150px; }
+}
+/* --- Borsa Pusulası marka --- */
+.uygulama .ust-bar { background: #0A2540; }
+.uygulama .marka { display: flex; align-items: center; gap: 12px; }
+.uygulama .marka-logo { width: 44px; height: 44px; flex: none; display: block; }
+.uygulama .marka h1 { white-space: nowrap; font-weight: 800; letter-spacing: 0.02em; }
+.uygulama .marka-borsa { color: #ffffff; }
+.uygulama .marka-pusula { color: #0066FF; }
+.uygulama .marka p { color: #8ea0b8; font-size: 10.5px; letter-spacing: 0.18em; font-weight: 600; }
+/* Marka hover: logo ve yazı birlikte tepki versin */
+.uygulama a.marka .marka-logo { transition: transform 0.35s ease; }
+.uygulama a.marka h1, .uygulama a.marka p { transition: opacity 0.2s ease; }
+.uygulama a.marka:hover .marka-logo { transform: rotate(-12deg) scale(1.06); }
+.uygulama a.marka:hover h1 { opacity: 0.9; }
+.uygulama a.marka:hover p { opacity: 1; color: #b6c8e0; }
+@media (prefers-reduced-motion: reduce) {
+  .uygulama a.marka:hover .marka-logo { transform: none; }
+}
+
+@media (max-width: 480px) {
+  .uygulama .marka-logo { width: 36px; height: 36px; }
+  .uygulama .marka h1 { font-size: 17px; }
+  .uygulama .marka p { letter-spacing: 0.1em; }
+}
+/* Üst menü: kayan mavi alt çizgi */
+.uygulama .sayfa-navigasyonu button { position: relative; }
+.uygulama .sayfa-navigasyonu button::after {
+  content: "";
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 4px;
+  height: 2px;
+  border-radius: 2px;
+  background: #3D8BFF;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.25s ease;
+}
+.uygulama .sayfa-navigasyonu button:hover::after { transform: scaleX(1); }
+.uygulama .sayfa-navigasyonu button:hover { color: #ffffff; }
+@media (prefers-reduced-motion: reduce) {
+  .uygulama .sayfa-navigasyonu button::after { transition: none; }
+}
+
+/* Seçili sekme: yalnızca alt çizgi, fareyle tıklayınca odak çerçevesi yok */
+.uygulama .sekme-menusu button.aktif { border-color: transparent; border-bottom-color: #3D8BFF; }
+.uygulama .sekme-menusu button:focus:not(:focus-visible) { outline: none; }
