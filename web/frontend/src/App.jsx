@@ -1,6 +1,7 @@
 
 import { useEffect, useState } from 'react'
 import Plot from 'react-plotly.js'
+import { koyuDuzen, koyuEksen } from './plotlyTema';
 import './App.css';
 import Hakkinda from './pages/Hakkinda';
 import HacimGrafigi from './components/HacimGrafigi';
@@ -18,31 +19,30 @@ function ArayuzIkonu({ ad }) { return <svg className="arayuz-ikonu" viewBox="0 0
 // Duygu skorları: null veri yok, sıfır ise ölçülmüş nötr skordur.
 function DuyguGrafikleri({ tarihler, haber, yorum, fiyat = null, sembol }) {
   const fiyatVar = fiyat !== null;
-  const eksen = {range: [-1, 1], tickvals: [-1, -0.5, 0, 0.5, 1],
-    gridcolor: '#e2e8f0', zeroline: true, zerolinecolor: '#64748b', fixedrange: true};
+  const eksen = {...koyuEksen, range: [-1, 1], tickvals: [-1, -0.5, 0, 0.5, 1],
+    gridcolor: '#1e2d45', zeroline: true, zerolinecolor: '#2a3b55', fixedrange: true};
   const sutun = (degerler, ad, yaxis) => ({
     x: tarihler, y: degerler, type: 'bar', name: ad, yaxis,
-    marker: {color: degerler.map(v => v == null ? 'transparent' : v > 0 ? '#16a34a' : v < 0 ? '#dc2626' : '#64748b')},
+    marker: {color: degerler.map(v => v == null ? 'transparent' : v > 0 ? '#34d399' : v < 0 ? '#f87171' : '#8ea0b8')},
     hovertemplate: '%{y:.3f}<extra>' + ad + '</extra>'
   });
   const notr = (degerler, ad, yaxis) => ({x: tarihler, y: degerler.map(v => v === 0 ? 0 : null),
-    type: 'scatter', mode: 'markers', yaxis, name: ad + ' (nötr)', marker: {color: '#64748b', size: 6},
+    type: 'scatter', mode: 'markers', yaxis, name: ad + ' (nötr)', marker: {color: '#8ea0b8', size: 6},
     hovertemplate: '0 (Nötr)<extra>' + ad + '</extra>'});
   const haberEkseni = fiyatVar ? 'y2' : 'y';
   const yorumEkseni = fiyatVar ? 'y3' : 'y2';
   return <>
-    <p style={{fontSize: 13, color: '#64748b'}}>Yeşil: olumlu · Kırmızı: olumsuz · Gri nokta: nötr · Boş: içerik yok</p>
+    <p style={{fontSize: 13, color: '#8ea0b8'}}>Yeşil: olumlu · Kırmızı: olumsuz · Gri nokta: nötr · Boş: içerik yok</p>
     <Plot data={[
-      ...(fiyatVar ? [{x: tarihler, y: fiyat, type: 'scatter', mode: 'lines+markers', name: 'Kapanış fiyatı', yaxis: 'y', line: {color: '#2563eb', width: 2.5}, marker: {size: 3}, hovertemplate: '%{y:.2f} TL<extra>Kapanış fiyatı</extra>'}] : []),
+      ...(fiyatVar ? [{x: tarihler, y: fiyat, type: 'scatter', mode: 'lines+markers', name: 'Kapanış fiyatı', yaxis: 'y', line: {color: '#60a5fa', width: 2.5}, marker: {size: 3}, hovertemplate: '%{y:.2f} TL<extra>Kapanış fiyatı</extra>'}] : []),
       sutun(haber, 'Haber duyarlılığı', haberEkseni), notr(haber, 'Haber duyarlılığı', haberEkseni),
       sutun(yorum, 'Yatırımcı duyarlılığı', yorumEkseni), notr(yorum, 'Yatırımcı duyarlılığı', yorumEkseni)
     ]} layout={{
-      autosize: true, paper_bgcolor: '#fff', plot_bgcolor: '#fff', separators: ',.',
-      font: {family: 'Inter, Segoe UI, Arial, sans-serif', size: 12, color: '#334155'},
+      ...koyuDuzen, autosize: true,
       title: {text: sembol + (fiyatVar ? ' · Fiyat ve duygu' : ' · Günlük duygu skorları'), font: {size: 15}},
       margin: {l: 75, r: 30, t: 55, b: 45}, showlegend: false, barmode: 'overlay', bargap: 0.25,
-      hovermode: 'x unified', xaxis: {type: 'date', tickformat: '%d.%m.%y', hoverformat: '%d.%m.%Y', anchor: yorumEkseni, showgrid: true, gridcolor: '#f1f5f9'},
-      ...(fiyatVar ? {yaxis: {domain: [0.65, 1], title: {text: 'Fiyat (TL)'}, gridcolor: '#e2e8f0', tickformat: '.2f'},
+      hovermode: 'x unified', xaxis: { ...koyuEksen,type: 'date', tickformat: '%d.%m.%y', hoverformat: '%d.%m.%Y', anchor: yorumEkseni, showgrid: true, gridcolor: '#1e2d45'},
+      ...(fiyatVar ? {yaxis: { ...koyuEksen,domain: [0.65, 1], title: {text: 'Fiyat (TL)'}, gridcolor: '#1e2d45', tickformat: '.2f'},
         yaxis2: {...eksen, domain: [0.33, 0.57], title: {text: 'Haber'}},
         yaxis3: {...eksen, domain: [0, 0.24], title: {text: 'Yorum'}}}
       : {yaxis: {...eksen, domain: [0.55, 1], title: {text: 'Haber'}}, yaxis2: {...eksen, domain: [0, 0.45], title: {text: 'Yorum'}}})
@@ -636,9 +636,9 @@ function App() {
 
   const duyguSkoruRengi = (skor) => {
     if (skor === null) return '#9ca3af';
-    if (skor > 0) return '#16a34a';
-    if (skor < 0) return '#dc2626';
-    return '#6b7280';
+    if (skor > 0) return '#34d399';
+    if (skor < 0) return '#f87171';
+    return '#8ea0b8';
   };
 
   const ma20VerisiVar = fiyatlar.some(
@@ -815,7 +815,7 @@ function App() {
                     )}
 
                     {duyguHata && (
-                      <p style={{ color: 'red' }}>{duyguHata}</p>
+                      <p style={{ color: '#f87171' }}>{duyguHata}</p>
                     )}
 
                     {!duyguYukleniyor &&
@@ -856,7 +856,7 @@ function App() {
                             haber={karsilastirmaVerileri.map(v => v.haberSkoru)}
                             yorum={karsilastirmaVerileri.map(v => v.yorumSkoru)} />
 
-                          <p style={{ fontSize: '14px', color: '#6b7280' }}>
+                          <p style={{ fontSize: '14px', color: '#8ea0b8' }}>
                             Fiyat hareketleri ile duygu skorları arasındaki
                             ilişki, tek başına neden-sonuç ilişkisi göstermez.
                           </p>
@@ -872,7 +872,7 @@ function App() {
                     )}
 
                     {dagilimHata && (
-                      <p style={{ color: 'red' }}>{dagilimHata}</p>
+                      <p style={{ color: '#f87171' }}>{dagilimHata}</p>
                     )}
 
                     {!dagilimYukleniyor && !dagilimHata && duyguDagilimi && (
@@ -930,22 +930,22 @@ function App() {
                                       hole: 0.72,
                                       marker: {
                                         colors: [
-                                          '#16a34a',
-                                          '#dc2626',
+                                          '#34d399',
+                                          '#f87171',
                                           '#9ca3af'
                                         ]
                                       },
                                       textinfo: 'percent',
+                                      insidetextfont: { color: '#0b1220' },
                                       hovertemplate:
                                         '%{label}: %{value} adet (%{percent})<extra></extra>',
                                       sort: false
                                     }
                                   ]}
                                   layout={{
-                            paper_bgcolor: '#ffffff', plot_bgcolor: '#ffffff', separators: ',.', hoverlabel: { bgcolor: '#ffffff', font: { color: '#14243b', size: 12 } },
- font: { family: "Inter, Segoe UI, Arial, sans-serif", size: 12, color: "#334155" },
+                            ...koyuDuzen,
                                     autosize: true,
-                                    annotations: [{ x: 0.5, y: 0.5, xref: 'paper', yref: 'paper', text: `<b>${toplam.toLocaleString('tr-TR')}</b><br>İçerik`, showarrow: false, font: {size: 15, color: '#14243b'} }],
+                                    annotations: [{ x: 0.5, y: 0.5, xref: 'paper', yref: 'paper', text: `<b>${toplam.toLocaleString('tr-TR')}</b><br>İçerik`, showarrow: false, font: {size: 15, color: '#e2e8f0'} }],
                                     showlegend: true,
                                     legend: {
                                       orientation: 'h'
@@ -983,7 +983,7 @@ function App() {
                     )}
 
                     {icerikHata && (
-                      <p style={{ color: 'red' }}>{icerikHata}</p>
+                      <p style={{ color: '#f87171' }}>{icerikHata}</p>
                     )}
 
                     {!icerikYukleniyor &&
@@ -1004,7 +1004,7 @@ function App() {
                               key={icerik.id}
                               className="icerik-karti"
                               style={{
-                                border: '1px solid #d1d5db',
+                                border: '1px solid #1e2d45',
                                 borderRadius: '8px',
                                 padding: '16px',
                                 marginBottom: '12px',
@@ -1042,10 +1042,10 @@ function App() {
                                   style={{
                                     color:
                                       icerik.label === 'positive'
-                                        ? '#16a34a'
+                                        ? '#34d399'
                                         : icerik.label === 'negative'
-                                          ? '#dc2626'
-                                          : '#6b7280'
+                                          ? '#f87171'
+                                          : '#8ea0b8'
                                   }}
                                 >
                                   {icerik.label === 'positive'
@@ -1089,7 +1089,7 @@ function App() {
                   )}
 
                   {tahminHata && (
-                    <p style={{ color: 'red' }}>{tahminHata}</p>
+                    <p style={{ color: '#f87171' }}>{tahminHata}</p>
                   )}
 
                   {!tahminYukleniyor && tahmin && tahmin.symbol === seciliHisse && (
@@ -1107,8 +1107,8 @@ function App() {
                             <strong
                               style={{
                                 color: model.yon === 'Yükseliş'
-                                  ? 'green'
-                                  : 'red',
+                                  ? '#34d399'
+                                  : '#f87171',
                               }}
                             >
                               {model.yon}
@@ -1123,7 +1123,7 @@ function App() {
                       ))}
                       </div>
 
-                      <p className="tahmin-uyarisi" style={{ color: '#b45309' }}>
+                      <p className="tahmin-uyarisi" style={{ color: '#fde68a' }}>
                         {tahmin.uyari}
                       </p>
                     </div>
@@ -1140,7 +1140,7 @@ function App() {
                   )}
 
                   {performansHata && (
-                    <p style={{ color: 'red' }}>{performansHata}</p>
+                    <p style={{ color: '#f87171' }}>{performansHata}</p>
                   )}
 
                   {!performansYukleniyor &&
@@ -1199,7 +1199,7 @@ function App() {
                         {teknikDetayAcik && (
                           <div>
                             <h3>Detaylı Model Karşılaştırması</h3>
-                            <p style={{ fontSize: '14px', color: '#6b7280' }}>
+                            <p style={{ fontSize: '14px', color: '#8ea0b8' }}>
                               Çoğunluk sınıfı, eğitim verilerinde en sık görülen yönü
                               sürekli tahmin eden temel karşılaştırma yöntemidir.
                               Makine öğrenmesi modellerinin bu basit yönteme göre
@@ -1216,7 +1216,7 @@ function App() {
                                       Doğruluk (Accuracy){' '}
                                       <span
                                         title="Tüm tahminler içinde doğru tahminlerin oranıdır."
-                                        style={{ cursor: 'help', color: '#64748b' }}
+                                        style={{ cursor: 'help', color: '#8ea0b8' }}
                                       >
                                         ⓘ
                                       </span>
@@ -1226,7 +1226,7 @@ function App() {
                                       Kesinlik (Precision){' '}
                                       <span
                                         title="Yükseliş olarak tahmin edilen örneklerin ne kadarının gerçekten yükseliş olduğunu gösterir."
-                                        style={{ cursor: 'help', color: '#64748b' }}
+                                        style={{ cursor: 'help', color: '#8ea0b8' }}
                                       >
                                         ⓘ
                                       </span>
@@ -1236,7 +1236,7 @@ function App() {
                                       Duyarlılık (Recall){' '}
                                       <span
                                         title="Gerçekleşen yükselişlerin ne kadarının model tarafından doğru tespit edildiğini gösterir."
-                                        style={{ cursor: 'help', color: '#64748b' }}
+                                        style={{ cursor: 'help', color: '#8ea0b8' }}
                                       >
                                         ⓘ
                                       </span>
@@ -1246,7 +1246,7 @@ function App() {
                                       F1 Skoru{' '}
                                       <span
                                         title="Kesinlik ve duyarlılık değerlerinin harmonik ortalamasıdır."
-                                        style={{ cursor: 'help', color: '#64748b' }}
+                                        style={{ cursor: 'help', color: '#8ea0b8' }}
                                       >
                                         ⓘ
                                       </span>
@@ -1294,7 +1294,7 @@ function App() {
                                   y: modelPerformansi.results.map(model => model.accuracy * 100),
                                   type: 'bar',
                                   name: 'Doğruluk',
-                                  marker: { color: '#2563eb' }
+                                  marker: { color: '#60a5fa' }
                                 },
                                 {
                                   x: modelPerformansi.results.map(model =>
@@ -1305,7 +1305,7 @@ function App() {
                                   y: modelPerformansi.results.map(model => model.precision * 100),
                                   type: 'bar',
                                   name: 'Kesinlik',
-                                  marker: { color: '#16a34a' }
+                                  marker: { color: '#34d399' }
                                 },
                                 {
                                   x: modelPerformansi.results.map(model =>
@@ -1316,7 +1316,7 @@ function App() {
                                   y: modelPerformansi.results.map(model => model.recall * 100),
                                   type: 'bar',
                                   name: 'Duyarlılık',
-                                  marker: { color: '#7c3aed' }
+                                  marker: { color: '#a78bfa' }
                                 },
                                 {
                                   x: modelPerformansi.results.map(model =>
@@ -1327,24 +1327,23 @@ function App() {
                                   y: modelPerformansi.results.map(model => model.f1 * 100),
                                   type: 'bar',
                                   name: 'F1 Skoru',
-                                  marker: { color: '#9333ea' }
+                                  marker: { color: '#e879f9' }
                                 }
                               ]}
                               layout={{
-                            paper_bgcolor: '#ffffff', plot_bgcolor: '#ffffff', separators: ',.', hoverlabel: { bgcolor: '#ffffff', font: { color: '#14243b', size: 12 } },
- font: { family: "Inter, Segoe UI, Arial, sans-serif", size: 12, color: "#334155" },
+                            ...koyuDuzen,
                                 title: {
                                   text: `${seciliHisse} Model Performansı Karşılaştırması`
                                 },
                                 barmode: 'group', bargap: 0.28,
-                                xaxis: {
+                                xaxis: { ...koyuEksen,
                                   title: { text: 'Modeller' },
                                   automargin: true
                                 },
-                                yaxis: {
+                                yaxis: { ...koyuEksen,
                                   title: { text: 'Performans (%)' },
                                   range: [0, 100],
-                                  ticksuffix: '%', gridcolor: '#e2e8f0', dtick: 20
+                                  ticksuffix: '%', gridcolor: '#1e2d45', dtick: 20
                                 },
                                 legend: {
                                   orientation: 'h',
@@ -1393,16 +1392,16 @@ function App() {
                                       <th>Gerçek: Yükseliş yok</th>
 
                                       <td style={{
-                                        backgroundColor: '#dcfce7',
-                                        color: '#166534'
+                                        backgroundColor: 'rgba(52,211,153,0.12)',
+                                        color: '#34d399'
                                       }}>
                                         <strong>{karisiklikMatrisi.tn}</strong>
                                         <p>Doğru negatif (TN)</p>
                                       </td>
 
                                       <td style={{
-                                        backgroundColor: '#fee2e2',
-                                        color: '#991b1b'
+                                        backgroundColor: 'rgba(248,113,113,0.12)',
+                                        color: '#f87171'
                                       }}>
                                         <strong>{karisiklikMatrisi.fp}</strong>
                                         <p>Yanlış pozitif (FP)</p>
@@ -1413,16 +1412,16 @@ function App() {
                                       <th>Gerçek: Yükseliş</th>
 
                                       <td style={{
-                                        backgroundColor: '#fee2e2',
-                                        color: '#991b1b'
+                                        backgroundColor: 'rgba(248,113,113,0.12)',
+                                        color: '#f87171'
                                       }}>
                                         <strong>{karisiklikMatrisi.fn}</strong>
                                         <p>Yanlış negatif (FN)</p>
                                       </td>
 
                                       <td style={{
-                                        backgroundColor: '#dcfce7',
-                                        color: '#166534'
+                                        backgroundColor: 'rgba(52,211,153,0.12)',
+                                        color: '#34d399'
                                       }}>
                                         <strong>{karisiklikMatrisi.tp}</strong>
                                         <p>Doğru yükseliş (TP)</p>
@@ -1443,7 +1442,7 @@ function App() {
                                     Yanlış tahmin sayısı:{' '}
                                     {karisiklikMatrisi.fp + karisiklikMatrisi.fn}
                                   </p>
-                                  <p style={{ fontSize: '14px', color: '#6b7280' }}>
+                                  <p style={{ fontSize: '14px', color: '#8ea0b8' }}>
                                     Pozitif sınıf fiyatın yükselmesini, negatif sınıf
                                     ise fiyatın düşmesini veya değişmemesini ifade eder.
                                   </p>
@@ -1459,7 +1458,7 @@ function App() {
                               )}
 
                               {testTahminHata && (
-                                <p style={{ color: 'red' }}>
+                                <p style={{ color: '#f87171' }}>
                                   {testTahminHata}
                                 </p>
                               )}
@@ -1512,7 +1511,7 @@ function App() {
                                             })
                                           ],
                                           zmin: 0, zmax: 3,
-                                          colorscale: [[0, '#dc2626'], [1/6, '#dc2626'], [1/6, '#16a34a'], [0.5, '#16a34a'], [0.5, '#2563eb'], [5/6, '#2563eb'], [5/6, '#f59e0b'], [1, '#f59e0b']],
+                                          colorscale: [[0, '#f87171'], [1/6, '#f87171'], [1/6, '#34d399'], [0.5, '#34d399'], [0.5, '#60a5fa'], [5/6, '#60a5fa'], [5/6, '#f59e0b'], [1, '#f59e0b']],
                                           showscale: false,
                                           xgap: 1, ygap: 5,
                                           hoverongaps: false,
@@ -1520,11 +1519,10 @@ function App() {
                                         }
                                       ]}
                                       layout={{
-                                        paper_bgcolor: '#ffffff', plot_bgcolor: '#ffffff',
-                                        font: { family: 'Inter, Segoe UI, Arial, sans-serif', size: 12, color: '#334155' },
+                                        ...koyuDuzen,
                                         title: { text: `${seciliHisse} - ${seciliGrafikModeli === 'Cogunluk Sinifi (Temel)' ? 'Çoğunluk Sınıfı (Temel)' : seciliGrafikModeli}`, font: { size: 15 } },
-                                        xaxis: { title: { text: 'Tahmine esas işlem günü' }, type: 'date', tickformat: '%d.%m.%y', hoverformat: '%d.%m.%Y', rangebreaks: [{ bounds: ['sat', 'mon'] }], showgrid: false },
-                                        yaxis: { type: 'category', autorange: 'reversed', fixedrange: true, showgrid: false, automargin: true },
+                                        xaxis: { ...koyuEksen, title: { text: 'Tahmine esas işlem günü' }, type: 'date', tickformat: '%d.%m.%y', hoverformat: '%d.%m.%Y', rangebreaks: [{ bounds: ['sat', 'mon'] }], showgrid: false },
+                                        yaxis: { ...koyuEksen, type: 'category', autorange: 'reversed', fixedrange: true, showgrid: false, automargin: true },
                                         hovermode: 'closest', dragmode: 'zoom', autosize: true,
                                         margin: { l: 120, r: 25, t: 55, b: 65 }
                                       }}
@@ -1532,10 +1530,10 @@ function App() {
                                       style={{ width: '100%', height: '280px' }}
                                       config={{ responsive: true, displaylogo: false }}
                                     />
-                                    <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '10px 20px', fontSize: '13px', color: '#334155' }}>
+                                    <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '10px 20px', fontSize: '13px', color: '#cbd5e1' }}>
                                       {[
-                                        ['#16a34a', 'Yükseliş'], ['#dc2626', 'Yükseliş yok'],
-                                        ['#2563eb', 'Doğru tahmin'], ['#f59e0b', 'Yanlış tahmin']
+                                        ['#34d399', 'Yükseliş'], ['#f87171', 'Yükseliş yok'],
+                                        ['#60a5fa', 'Doğru tahmin'], ['#f59e0b', 'Yanlış tahmin']
                                       ].map(([color, label]) => (
                                         <span key={label} style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
                                           <span style={{ width: '11px', height: '11px', backgroundColor: color, borderRadius: '2px' }} />
@@ -1546,7 +1544,7 @@ function App() {
 
                                     <p style={{
                                       fontSize: '14px',
-                                      color: '#6b7280'
+                                      color: '#8ea0b8'
                                     }}>
                                       Grafikteki tarihler tahmine esas işlem gününü
                                       gösterir. Gerçekleşen ve tahmin edilen yönler
@@ -1560,7 +1558,7 @@ function App() {
                           </div>
                         )}
 
-                        <p style={{ fontSize: '14px', color: '#6b7280' }}>
+                        <p style={{ fontSize: '14px', color: '#8ea0b8' }}>
                           Geçmiş model performansı gelecekteki başarıyı
                           garanti etmez. Yatırım tavsiyesi değildir.
                         </p>
