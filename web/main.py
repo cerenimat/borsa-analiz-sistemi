@@ -474,6 +474,60 @@ def piyasa_havasi(yukselen, dusen, duygu_farki):
     if sinyal < 0:
         return "kapali"
     return "parcali"
+
+ORTALAMA_GUN = 60
+
+
+def bist_ortalamasi(conn, gun_sayisi=ORTALAMA_GUN):
+    """BIST 50 eşit ağırlıklı ortalaması: son N günün mumları (% değişim)."""
+    gunler = [satir[0] for satir in conn.execute(
+        "SELECT DISTINCT date FROM prices ORDER BY date DESC LIMIT ?",
+        (gun_sayisi,)
+    )][::-1]
+
+    if len(gunler) < 2:
+        return []
+
+    satirlar = conn.execute(
+        """
+        SELECT symbol, date, open, high, low, close, adj_close
+        FROM prices
+        WHERE date >= ?
+        """,
+        (gunler[0],)
+    ).fetchall()
+
+    fiyatlar = {}
+    for satir in satirlar:
+        fiyatlar.setdefault(satir["symbol"], {})[satir["date"]] = satir
+
+    mumlar = []
+    for gun in gunler:
+        toplam = [0.0, 0.0, 0.0, 0.0]
+        adet = 0
+
+        for hisse in fiyatlar.values():
+            bugun = hisse.get(gun)
+            ilk = hisse.get(gunler[0])
+            if bugun is None or ilk is None or not bugun["close"]:
+                continue
+
+            carpan = bugun["adj_close"] / bugun["close"] / ilk["adj_close"]
+            for i, alan in enumerate(("open", "high", "low", "close")):
+                toplam[i] += bugun[alan] * carpan
+            adet += 1
+
+        if adet:
+            acilis, yuksek, dusuk, kapanis = ((t / adet - 1) * 100 for t in toplam)
+            mumlar.append({
+                "tarih": gun,
+                "acilis": round(acilis, 2),
+                "yuksek": round(yuksek, 2),
+                "dusuk": round(dusuk, 2),
+                "kapanis": round(kapanis, 2),
+            })
+
+    return mumlar
 @app.get("/ana-sayfa")
 def ana_sayfa_ozeti():
     with veritabani_baglantisi() as db:
@@ -517,6 +571,7 @@ def ana_sayfa_ozeti():
             """,
             (ilk_gun,)
         ).fetchall()
+        ortalama = bist_ortalamasi(db)
 
     # 1) Satırları hisselere göre grupla.
     gruplar = {}
@@ -581,4 +636,5 @@ def ana_sayfa_ozeti():
         },
         "hava": piyasa_havasi(bugun["yukselen"], bugun["dusen"], duygu_farki),
         "hisseler": hisseler,
+        "ortalama": ortalama,
     }

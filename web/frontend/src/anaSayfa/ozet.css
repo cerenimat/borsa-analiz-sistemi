@@ -1,0 +1,9 @@
+﻿
+/* Telefonda satırlar sıkışmasın: küçük grafik daralır, boşluklar azalır. */
+@media (max-width: 480px) {
+  .ozet-karti { padding: 14px 14px 6px; }
+  .ozet-karti button { gap: 8px; }
+  .mini-grafik { width: 52px; height: 22px; }
+  .ozet-deger { min-width: 0; }
+  .ozet-degisim { min-width: 64px; }
+}

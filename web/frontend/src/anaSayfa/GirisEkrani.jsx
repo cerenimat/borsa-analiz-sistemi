@@ -47,7 +47,7 @@ export default function GirisEkrani({ onSec }) {
 
   return (
     <section className={`giris-ekrani durum-${seans.ad}`} onMouseMove={fareHareketi}>
-      <Gokyuzu durum={seans.ad} hava={hava} kaydirma={kaydirma} />
+    <Gokyuzu durum={seans.ad} hava={hava} kaydirma={kaydirma} ortalama={veri ? veri.ortalama : []} />
 
       <div className="giris-icerik">
         <p className="seans-rozeti">

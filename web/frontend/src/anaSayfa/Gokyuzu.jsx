@@ -2,6 +2,7 @@ import './gokyuzu.css';
 import { useMemo } from 'react';
 import IstanbulSiluet from './IstanbulSiluet';
 import { TEMALAR, KAPALI_GOK, BULUT, BULUT_ISIK, ISIK_ACISI } from './temalar';
+import OrtalamaGrafigi from './OrtalamaGrafigi';
 
 // --- Bulutlar ---------------------------------------------------------------
 // Bulutlar elle çizilmiyor: bir gürültü deseni üretilip üzerine güneş yönünden ışık vuruluyor.
@@ -121,7 +122,7 @@ function Yagmur() {
 // durum: 'safak' | 'gunduz' | 'aksam' | 'gece'   (seans.js → seansDurumu)
 // hava:  'acik' | 'parcali' | 'kapali'          (backend → /ana-sayfa)
 // kaydirma: fareye göre katman kaymaları, örn. { px1: -2, px2: -5, px3: -9, px4: -14 }
-export default function Gokyuzu({ durum, hava, kaydirma }) {
+export default function Gokyuzu({ durum, hava, kaydirma, ortalama }) {
   const tema = TEMALAR[durum];
   const gece = durum === 'gece';
   const kapali = hava === 'kapali';
@@ -166,6 +167,9 @@ export default function Gokyuzu({ durum, hava, kaydirma }) {
       {kapali && <div className="karartma" />}
       {hava !== 'acik' && <Bulutlar hava={hava} durum={durum} kaydirma={kaydirma.px4} />}
 
+      {/* BIST 50 ortalaması: siluetten önce çizilir, kuleler önünde kalır. */}
+      <OrtalamaGrafigi mumlar={ortalama} />
+      
       {/* Kapalı havada şehir de solar. */}
       <IstanbulSiluet renk={tema} kaydirma={kaydirma} filtre={kapali ? 'saturate(.3) brightness(.82)' : 'none'} />
 
