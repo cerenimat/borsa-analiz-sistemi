@@ -734,7 +734,7 @@ def ana_sayfa_hesapla():
 
 
 def _salt_okunur_baglanti(db_yolu):
-    uri = f"{Path(db_yolu).resolve().as_uri()}?mode=ro"
+    uri = (f"{Path(db_yolu).resolve().as_uri()}?mode=ro")
     try:
         conn = sqlite3.connect(uri, uri=True)
     except sqlite3.Error:
@@ -785,8 +785,9 @@ def isi_haritasi():
         conn.close()
 
 
-# Ana sayfa verisi günde bir kez değişir: sonucu sakla, veritabanı değişince yeniden hesapla.
+# Ana sayfa verisi g?nde bir kez de?i?ir; dosya de?i?ince yenilenir.
 _ana_sayfa_onbellek = {"surum": None, "veri": None}
+
 
 @app.get("/ana-sayfa")
 def ana_sayfa_ozeti():
