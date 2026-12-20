@@ -527,7 +527,20 @@ def bist_ortalamasi(conn, gun_sayisi=ORTALAMA_GUN):
                 "kapanis": round(kapanis, 2),
             })
 
+
     return mumlar
+def veri_istatistikleri(db):
+    """Ana sayfadaki sayılar: hisse, içerik ve duygu puanı adedi, fiyat verisinin başladığı gün."""
+    satir = db.execute(
+        """
+        SELECT
+            (SELECT COUNT(*) FROM stocks) AS hisse,
+            (SELECT COUNT(*) FROM contents) AS icerik,
+            (SELECT COUNT(*) FROM sentiments WHERE model = 'BERTurk') AS duygu,
+            (SELECT MIN(date) FROM prices) AS ilk_tarih
+        """
+    ).fetchone()
+    return dict(satir)
 @app.get("/ana-sayfa")
 def ana_sayfa_ozeti():
     with veritabani_baglantisi() as db:
@@ -572,6 +585,7 @@ def ana_sayfa_ozeti():
             (ilk_gun,)
         ).fetchall()
         ortalama = bist_ortalamasi(db)
+        istatistik = veri_istatistikleri(db)
 
     # 1) Satırları hisselere göre grupla.
     gruplar = {}
@@ -636,5 +650,6 @@ def ana_sayfa_ozeti():
         },
         "hava": piyasa_havasi(bugun["yukselen"], bugun["dusen"], duygu_farki),
         "hisseler": hisseler,
-        "ortalama": ortalama,
+                "ortalama": ortalama,
+                "istatistik": istatistik,
     }

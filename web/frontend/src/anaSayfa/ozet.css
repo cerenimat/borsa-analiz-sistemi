@@ -1,4 +1,38 @@
-﻿
+﻿/* Giriş ekranının altındaki piyasa özeti. */
+.ozet-alani { max-width: 1240px; margin: 0 auto; padding: 32px 16px 12px; }
+
+.ozet-sayilar { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 28px; }
+.ozet-sayilar div { background: #ffffff; border: 1px solid #dce4ee; border-radius: 12px; padding: 16px 18px; }
+.ozet-sayilar strong { display: block; font-size: 26px; letter-spacing: -0.5px; color: #14243b; font-variant-numeric: tabular-nums; }
+.ozet-sayilar span { font-size: 12px; color: #64748b; }
+
+.ozet-baslik h2 { margin: 0; font-size: 22px; color: #14243b; }
+.ozet-baslik p { margin: 4px 0 14px; font-size: 13px; color: #64748b; }
+
+.ozet-kartlari { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+.ozet-karti { background: #ffffff; border: 1px solid #dce4ee; border-radius: 12px; padding: 18px 20px 8px; min-width: 0; }
+.ozet-karti h3 { margin: 0; font-size: 16px; color: #14243b; }
+.ozet-karti-aciklama { margin: 4px 0 6px; font-size: 12px; color: #64748b; }
+.ozet-bos { font-size: 13px; color: #64748b; }
+.ozet-karti ul { list-style: none; margin: 0; padding: 0; }
+.ozet-karti li + li { border-top: 1px solid #e2e8f0; }
+.ozet-karti button {
+  display: flex; align-items: center; gap: 12px; width: 100%;
+  padding: 10px 6px; margin: 0 -6px; box-sizing: content-box;
+  background: transparent; border: 0; border-radius: 8px;
+  color: inherit; text-align: left; cursor: pointer;
+}
+.ozet-karti button:hover { background: #f1f5f9; }
+.ozet-ad { flex: 1; min-width: 0; }
+.ozet-ad strong, .ozet-ad small { display: block; }
+.ozet-ad strong { color: #14243b; }
+.ozet-ad small { font-size: 12px; color: #64748b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mini-grafik { flex: none; }
+.ozet-deger { min-width: 78px; text-align: right; color: #334155; font-variant-numeric: tabular-nums; }
+.ozet-degisim { min-width: 70px; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+.ozet-degisim.artis { color: #047857; }
+.ozet-degisim.azalis { color: #b91c1c; }
+
 /* Telefonda satırlar sıkışmasın: küçük grafik daralır, boşluklar azalır. */
 @media (max-width: 480px) {
   .ozet-karti { padding: 14px 14px 6px; }

@@ -5,6 +5,7 @@ import HisseArama from './HisseArama';
 import HisseBandi from './HisseBandi';
 import PiyasaHavasi from './PiyasaHavasi';
 import { istanbulSaati, seansDurumu } from './seans';
+import PiyasaOzeti from './PiyasaOzeti';
 
 // Ana sayfanın giriş ekranı: gökyüzü sahnesi, başlık, arama, piyasa havası ve hisse bandı.
 // onSec: aramada bir hisse seçilince çağrılır (App.jsx'teki setSeciliHisse).
@@ -44,29 +45,33 @@ export default function GirisEkrani({ onSec }) {
 
   const seans = seansDurumu(saat.gun, saat.dakika);
   const hava = veri ? veri.hava : 'acik';
-
+  
   return (
-    <section className={`giris-ekrani durum-${seans.ad}`} onMouseMove={fareHareketi}>
-    <Gokyuzu durum={seans.ad} hava={hava} kaydirma={kaydirma} ortalama={veri ? veri.ortalama : []} />
+    <>
+      <section className={`giris-ekrani durum-${seans.ad}`} onMouseMove={fareHareketi}>
+        <Gokyuzu durum={seans.ad} hava={hava} kaydirma={kaydirma} ortalama={veri ? veri.ortalama : []} />
 
-      <div className="giris-icerik">
-        <p className="seans-rozeti">
-          <span className={`seans-nokta ${seans.ad}`} aria-hidden="true" />
-          {seans.yazi}
-        </p>
-        <h2 className="giris-baslik">
-          BIST 50&apos;yi <span>yapay zekâ</span> ile okuyun
-        </h2>
-        <p className="giris-alt">
-          Fiyatlar, KAP bildirimleri, haberler ve yorumlar; duygu analizi ve yön tahminiyle tek ekranda.
-        </p>
+        <div className="giris-icerik">
+          <p className="seans-rozeti">
+            <span className={`seans-nokta ${seans.ad}`} aria-hidden="true" />
+            {seans.yazi}
+          </p>
+          <h2 className="giris-baslik">
+            BIST 50&apos;yi <span>yapay zekâ</span> ile okuyun
+          </h2>
+          <p className="giris-alt">
+            Fiyatlar, KAP bildirimleri, haberler ve yorumlar; duygu analizi ve yön tahminiyle tek ekranda.
+          </p>
 
-        <HisseArama hisseler={veri ? veri.hisseler : []} onSec={onSec} />
-        {hata && <p className="giris-hata" role="alert">{hata}</p>}
-        <PiyasaHavasi veri={veri} />
-      </div>
+          <HisseArama hisseler={veri ? veri.hisseler : []} onSec={onSec} />
+          {hata && <p className="giris-hata" role="alert">{hata}</p>}
+          <PiyasaHavasi veri={veri} />
+        </div>
 
-      <HisseBandi hisseler={veri ? veri.hisseler : []} />
-    </section>
+        <HisseBandi hisseler={veri ? veri.hisseler : []} />
+      </section>
+
+      <PiyasaOzeti veri={veri} onSec={onSec} />
+    </>
   );
 }
