@@ -733,7 +733,6 @@ def ana_sayfa_hesapla():
     }
 
 
-
 @app.get("/isi-haritasi")
 def isi_haritasi():
     sorgu = """
