@@ -6,6 +6,7 @@ import HisseBandi from './HisseBandi';
 import PiyasaHavasi from './PiyasaHavasi';
 import { istanbulSaati, seansDurumu } from './seans';
 import PiyasaOzeti from './PiyasaOzeti';
+import './koyu-tema.css';
 
 // Ana sayfanın giriş ekranı: gökyüzü sahnesi, başlık, arama, piyasa havası ve hisse bandı.
 // onSec: aramada bir hisse seçilince çağrılır (App.jsx'teki setSeciliHisse).

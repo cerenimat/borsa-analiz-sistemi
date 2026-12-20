@@ -289,3 +289,16 @@
   .siluet-ufuk { bottom: 30px; height: 100px; }
   .ortalama-grafigi { bottom: 150px; height: 100px; }
 }
+
+/* Sahnenin altı (su) hisse bandına doğru sayfanın koyu zeminine erir;
+   gündüz ve şafakta açık gökyüzünden koyu sayfaya sert bir geçiş olmaz. */
+.gokyuzu::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 190px;
+  background: linear-gradient(180deg, rgba(11, 18, 32, 0) 0%, rgba(11, 18, 32, 0.55) 45%, #0b1220 77%);
+  pointer-events: none;
+}

@@ -27,11 +27,11 @@ function MiniGrafik({ seri }) {
   const noktalar = seri
     .map((d, i) => `${((i * G) / (seri.length - 1)).toFixed(1)},${(3 + (1 - (d - enDusuk) / aralik) * (Y - 6)).toFixed(1)}`)
     .join(' ');
-  const renk = seri[seri.length - 1] >= seri[0] ? '#059669' : '#dc2626';
+ 
 
   return (
-    <svg className="mini-grafik" width={G} height={Y} viewBox={`0 0 ${G} ${Y}`} aria-hidden="true">
-      <polyline points={noktalar} fill="none" stroke={renk} strokeWidth="1.6" strokeLinejoin="round" strokeLinecap="round" />
+    <svg className="mini-grafik" width={G} height={Y} viewBox={`0 0 ${G} ${Y}`} preserveAspectRatio="none" aria-hidden="true">
+      <polyline points={noktalar} fill="none" stroke="#94a3b8" strokeWidth="1.6" strokeLinejoin="round" strokeLinecap="round" />
     </svg>
   );
 }

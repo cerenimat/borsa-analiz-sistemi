@@ -1,7 +1,18 @@
 // Piyasa havası paneli: barometre, yükselen/düşen çubuğu, haber duygusu ve son 10 günün grafiği.
 // veri: /ana-sayfa cevabı { son_islem_gunu, yukselen, dusen, gecmis, duygu, hava }
 
-const HAVA_ADI = { acik: 'Açık', parcali: 'Parçalı bulutlu', kapali: 'Kapalı' };
+// Paneldeki adlar. "Kapalı" seans rozetindeki "piyasa kapalı" ile karışmasın diye
+// hava benzetmesi yerine olumlu / karışık / olumsuz kullanılıyor (backend'deki değerler aynı kalır).
+const HAVA_ADI = { acik: 'Olumlu', parcali: 'Karışık', kapali: 'Olumsuz' };
+
+// Haber duygusunun son 20 güne göre farkını sözle anlatır. 0,10 backend'deki DUYGU_ESIK ile aynı.
+function duyguYorumu(fark) {
+  if (fark >= 0.1) return { yazi: 'normalden belirgin olumlu', sinif: 'artis' };
+  if (fark >= 0.05) return { yazi: 'normalin biraz üstünde', sinif: 'artis' };
+  if (fark <= -0.1) return { yazi: 'normalden belirgin olumsuz', sinif: 'dusus' };
+  if (fark <= -0.05) return { yazi: 'normalin biraz altında', sinif: 'dusus' };
+  return { yazi: 'normal düzeyde', sinif: '' };
+}
 
 // "2026-12-09" → "9 Aralık"
 function tarihYaz(iso) {
@@ -36,8 +47,8 @@ function Barometre({ oran, hava }) {
         <circle cx="64" cy="62" r="2.4" fill="#0f172a" />
       </svg>
       <figcaption>
-        <span>Kapalı</span>
-        <span>Açık</span>
+        <span>Olumsuz</span>
+        <span>Olumlu</span>
       </figcaption>
     </figure>
   );
@@ -50,10 +61,16 @@ export default function PiyasaHavasi({ veri }) {
   const toplam = yukselen + dusen || 1;
   const oran = yukselen / toplam;
 
-  let duyguYazisi = 'bu gün için henüz yok, yalnızca fiyata bakıldı';
+  // Haber duygusu: sözle yorum + sayı (son 20 günün ortalamasına göre fark)
+  let duyguYazisi = <>bu gün için henüz yok, yalnızca fiyata bakıldı</>;
   if (duygu && duygu.fark !== null) {
-    const fark = duygu.fark.toFixed(2).replace('.', ',');
-    duyguYazisi = `son 20 günün normaline göre ${duygu.fark >= 0 ? '+' : ''}${fark}`;
+    const { yazi, sinif } = duyguYorumu(duygu.fark);
+    const sayi = `${duygu.fark >= 0 ? '+' : '−'}${Math.abs(duygu.fark).toFixed(2).replace('.', ',')}`;
+    duyguYazisi = (
+      <>
+        <span className={sinif}>{yazi}</span> <small>(son 20 güne göre {sayi})</small>
+      </>
+    );
   }
 
   return (
@@ -93,8 +110,14 @@ export default function PiyasaHavasi({ veri }) {
             );
           })}
         </div>
+        {gecmis.length > 1 && (
+          <div className="gecmis-tarih">
+            <span>{tarihYaz(gecmis[0].tarih)}</span>
+            <span>{tarihYaz(gecmis[gecmis.length - 1].tarih)}</span>
+          </div>
+        )}
       </div>
-      
+
       <details className="hava-aciklama">
         <summary>Nasıl hesaplanır?</summary>
         <p>Piyasa havası son kapanış gününde iki sinyale bakar:</p>
@@ -109,9 +132,9 @@ export default function PiyasaHavasi({ veri }) {
           </li>
         </ul>
         <p>
-          En az bir sinyal olumlu ve hiçbiri olumsuz değilse <strong>Açık</strong>; en az biri olumsuz ve hiçbiri olumlu
-          değilse <strong>Kapalı</strong>; sinyaller çelişiyorsa ya da ikisi de nötrse <strong>Parçalı</strong>. O gün
-          için haber yoksa yalnızca fiyata bakılır.
+          En az bir sinyal olumlu ve hiçbiri olumsuz değilse <strong>Olumlu</strong>; en az biri olumsuz ve hiçbiri
+          olumlu değilse <strong>Olumsuz</strong>; sinyaller çelişiyorsa ya da ikisi de nötrse <strong>Karışık</strong>.
+          O gün için haber yoksa yalnızca fiyata bakılır.
         </p>
       </details>
     </section>

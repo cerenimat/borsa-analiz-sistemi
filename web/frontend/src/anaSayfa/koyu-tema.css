@@ -1,0 +1,103 @@
+﻿/*
+ * Koyu tema: bütün sitenin renkleri.
+ * App.css'e dokunmaz; aynı sınıfların renklerini üstten değiştirir.
+ * Seçicilerin başındaki .uygulama (App.jsx'teki kök div) bu kuralların App.css'ten güçlü olmasını sağlar.
+ * Kaldırmak için: GirisEkrani.jsx'teki import satırını silmek yeter.
+ *
+ * Palet
+ *   zemin #0b1220 · kart #101b2d · kart üstü #15233a · kenarlık #1e2d45
+ *   metin #e2e8f0 · başlık #f8fafc · ikincil #8ea0b8
+ *   vurgu #60a5fa · düğme #2563eb · artış #34d399 · azalış #f87171 · uyarı #fbbf24
+ */
+
+:root { color-scheme: dark; color: #e2e8f0; background: #0b1220; }
+body { background: #0b1220; }
+.uygulama a { color: #93c5fd; }
+
+/* --- Paneller ve kartlar --- */
+.uygulama .hisse-paneli,
+.uygulama .analiz-paneli,
+.uygulama .piyasa-ozeti,
+.uygulama .model-performansi,
+.uygulama .hakkinda-alani,
+.uygulama .hisse-baslik,
+.uygulama .sekme-menusu,
+.uygulama .finansal-kart,
+.uygulama .grafik-karti,
+.uygulama .tarih-filtresi,
+.uygulama .teknik-gosterge-secimleri,
+.uygulama .fiyat-tablosu {
+  background: #101b2d;
+  border-color: #1e2d45;
+  box-shadow: none;
+}
+.uygulama .tahmin-karti,
+.uygulama .icerik-karti { background: #15233a; border-color: #1e2d45; }
+.uygulama .tahmin-karti { border-top-color: #2563eb; }
+.uygulama .js-plotly-plot { background: transparent; }
+
+.uygulama h2,
+.uygulama h3,
+.uygulama .analiz-paneli h2,
+.uygulama .model-performansi h2,
+.uygulama .piyasa-ozeti h2,
+.uygulama .hakkinda-alani section h2 { color: #f8fafc; }
+
+.uygulama .hisse-baslik p,
+.uygulama .son-fiyat small,
+.uygulama .finansal-kart span,
+.uygulama .tarih-filtresi small,
+.uygulama .icerik-karti > p:first-child,
+.uygulama .yatirim-uyarisi { color: #8ea0b8; }
+.uygulama .finansal-kart strong,
+.uygulama .son-fiyat strong { color: #f8fafc; }
+.uygulama .yatirim-uyarisi,
+.uygulama .hakkinda-alani section { border-color: #1e2d45; }
+
+/* --- Form öğeleri ve düğmeler ---
+   Yalnızca hisse analiz alanında (.calisma-alani); karşılama ekranının arama kutusu ve
+   üst menü kendi stillerini korur. */
+.uygulama .calisma-alani input:not([type=checkbox]),
+.uygulama .calisma-alani select { background: #0b1220; color: #e2e8f0; border-color: #2a3b55; }
+.uygulama .calisma-alani input::placeholder { color: #64748b; }
+.uygulama .calisma-alani input[type=date]::-webkit-calendar-picker-indicator { filter: invert(0.8); }
+.uygulama .calisma-alani button { background: #15233a; color: #bfdbfe; border-color: #2a3b55; }
+.uygulama .calisma-alani button:hover { background: #1c2e4a; }
+.uygulama .calisma-alani .filtre-uygula,
+.uygulama .calisma-alani .hizli-tarihler button[aria-pressed=true] { background: #2563eb; color: #ffffff; border-color: #2563eb; }
+.uygulama .calisma-alani .filtre-uygula:hover { background: #1d4ed8; }
+
+/* --- Hisse listesi (düğme kurallarından sonra gelmeli) --- */
+.uygulama .calisma-alani .hisse-listesi button,
+.uygulama .calisma-alani .piyasa-dugmesi { background: transparent; color: #e2e8f0; border-color: transparent; }
+.uygulama .calisma-alani .hisse-listesi button small { color: #8ea0b8; }
+.uygulama .calisma-alani .hisse-listesi button:hover { background: #15233a; }
+.uygulama .calisma-alani .hisse-listesi button.aktif,
+.uygulama .calisma-alani .piyasa-dugmesi.aktif {
+  background: #16263f;
+  color: #93c5fd;
+  border-color: #2b4a75;
+}
+
+/* --- Sekmeler --- */
+.uygulama .sekme-menusu button { background: transparent; color: #8ea0b8; border-color: transparent; }
+.uygulama .sekme-menusu button:hover { color: #e2e8f0; background: transparent; }
+.uygulama .sekme-menusu button.aktif { color: #60a5fa; border-bottom-color: #60a5fa; }
+
+/* --- Bilgi ve uyarı kutuları --- */
+.uygulama .veri-durumu { background: rgba(96, 165, 250, 0.08); border-color: rgba(96, 165, 250, 0.22); color: #b6c8e0; }
+.uygulama .veri-durumu .arayuz-ikonu { color: #60a5fa; }
+.uygulama .tahmin-uyarisi { background: rgba(251, 191, 36, 0.08); border-color: rgba(251, 191, 36, 0.3); color: #fde68a; }
+.uygulama .teknik-gosterge-bilgilendirme { color: #fbbf24; }
+.uygulama .hata-mesaji { background: rgba(248, 113, 113, 0.1); color: #fecaca; }
+
+/* --- Tablolar --- */
+.uygulama table { background: transparent; }
+.uygulama th { background: #15233a; color: #b6c8e0; }
+.uygulama th,
+.uygulama td { border-bottom-color: #1e2d45; }
+.uygulama tbody tr:hover { background: #15233a; }
+
+/* Kaydırma çubukları koyu temaya uysun */
+.uygulama { scrollbar-color: #2a3b55 #0b1220; }
+.uygulama .hisse-listesi { scrollbar-color: #2a3b55 transparent; scrollbar-width: thin; }

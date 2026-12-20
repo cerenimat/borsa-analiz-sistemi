@@ -298,3 +298,9 @@
 .hava-aciklama ul { margin: 6px 0 0; padding-left: 18px; }
 .hava-aciklama li + li { margin-top: 4px; }
 .hava-aciklama strong { color: #ffffff; }
+
+/* Haber duygusu yorumu ve son 10 günün tarih aralığı */
+.duygu-yazi .artis { color: #34d399; }
+.duygu-yazi .dusus { color: #f87171; }
+.duygu-yazi small { color: #8ea0b8; font-size: 12px; }
+.gecmis-tarih { display: flex; justify-content: space-between; margin-top: 4px; font-size: 11px; color: #8ea0b8; }
