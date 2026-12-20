@@ -728,7 +728,7 @@ def ana_sayfa_hesapla():
         "hava": piyasa_havasi(bugun["yukselen"], bugun["dusen"], duygu_farki),
         "hisseler": hisseler,
         "ortalama": ortalama,
-      "istatistik": istatistik,
+        "istatistik": istatistik,
         "haber_duygusu": haber_duygusu,
     }
 
@@ -738,7 +738,7 @@ def _salt_okunur_baglanti(db_yolu):
     try:
         conn = sqlite3.connect(uri, uri=True)
     except sqlite3.Error:
-        conn = _salt_okunur_baglanti(db_yolu)
+        conn = sqlite3.connect(db_yolu)
     return conn
 
 
