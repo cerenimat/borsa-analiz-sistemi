@@ -15,6 +15,7 @@ from web.main import bist_ortalamasi, haber_duygusu_ozeti, piyasa_havasi  # noqa
 
 SEMA = Path(__file__).resolve().parent.parent / "data_collection" / "schema.sql"
 
+
 def test_piyasa_havasi():
     # (yükselen, düşen, duygu farkı) -> beklenen hava
     durumlar = {
@@ -86,6 +87,7 @@ def test_eksik_gun_ve_bos_veri():
     assert bist_ortalamasi(make_db([])) == []
     assert bist_ortalamasi(make_db([("A", "2026-11-02", 10, 10)])) == []
 
+
 def sema_db() -> sqlite3.Connection:
     """Gerçek şemayla (tablolar ve görünümler) bellekte boş bir veritabanı."""
     conn = sqlite3.connect(":memory:")
@@ -138,6 +140,7 @@ def test_haber_duygusu():
 
     # Hiç haber yoksa None döner
     assert haber_duygusu_ozeti(sema_db()) is None
+
 
 if __name__ == "__main__":
     test_piyasa_havasi()

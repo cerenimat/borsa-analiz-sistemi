@@ -440,6 +440,7 @@ def piyasa_duygu_ozeti():
     }
 # --- Ana sayfa: piyasa havası ---
 
+
 # Yükselen hisse oranı bu değerin üstündeyse fiyat sinyali olumlu, altındaysa olumsuz.
 YUKSELEN_OLUMLU = 0.60
 YUKSELEN_OLUMSUZ = 0.40
@@ -480,6 +481,7 @@ def piyasa_havasi(yukselen, dusen, duygu_farki):
     if sinyal < 0:
         return "kapali"
     return "parcali"
+
 
 ORTALAMA_GUN = 60
 
@@ -533,8 +535,9 @@ def bist_ortalamasi(conn, gun_sayisi=ORTALAMA_GUN):
                 "kapanis": round(kapanis, 2),
             })
 
-
     return mumlar
+
+
 def veri_istatistikleri(db):
     """Ana sayfadaki sayılar: hisse, içerik ve duygu puanı adedi, fiyat verisinin başladığı gün."""
     satir = db.execute(
@@ -547,6 +550,7 @@ def veri_istatistikleri(db):
         """
     ).fetchone()
     return dict(satir)
+
 
 DUYGU_GUN = 7
 EN_AZ_HABER = 3
@@ -597,6 +601,8 @@ def haber_duygusu_ozeti(db, gun_sayisi=DUYGU_GUN):
             for satir in satirlar
         ],
     }
+
+
 @app.get("/ana-sayfa")
 def ana_sayfa_ozeti():
     with veritabani_baglantisi() as db:
@@ -707,7 +713,7 @@ def ana_sayfa_ozeti():
         },
         "hava": piyasa_havasi(bugun["yukselen"], bugun["dusen"], duygu_farki),
         "hisseler": hisseler,
-                "ortalama": ortalama,
-                "istatistik": istatistik,
-                "haber_duygusu": haber_duygusu,
+        "ortalama": ortalama,
+        "istatistik": istatistik,
+        "haber_duygusu": haber_duygusu,
     }
