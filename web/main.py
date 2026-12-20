@@ -154,6 +154,7 @@ def hisseleri_listele():
         "hisseler": [dict(hisse) for hisse in hisseler]
     }
 
+
 @app.get("/tahmin/{sembol}")
 def hisse_tahmini(sembol: str):
     try:
@@ -207,6 +208,7 @@ def duygu_analizi(
         "duygu_analizleri": [dict(satir) for satir in sonuclar]
     }
 
+
 @app.get("/icerikler/{sembol}")
 def icerikleri_getir(
     sembol: str,
@@ -258,6 +260,7 @@ def icerikleri_getir(
         "model": "BERTurk",
         "icerikler": [dict(satir) for satir in sonuclar]
     }
+
 
 @app.get("/duygu-dagilimi/{sembol}")
 def duygu_dagilimi(
@@ -327,6 +330,7 @@ def duygu_dagilimi(
         "dagilim": dagilim
     }
 
+
 @app.get("/model-performansi/{sembol}")
 def model_performansi(sembol: str):
     sembol = sembol.upper()
@@ -356,6 +360,7 @@ def model_performansi(sembol: str):
         )
 
     return performans
+
 
 @app.get("/test-tahminleri/{sembol}")
 def test_tahminleri(sembol: str):
@@ -388,6 +393,7 @@ def test_tahminleri(sembol: str):
         )
 
     return test_verileri
+
 
 @app.get("/piyasa-duygu-ozeti")
 def piyasa_duygu_ozeti():
