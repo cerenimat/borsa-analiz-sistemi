@@ -136,3 +136,25 @@ Her kuralın kaç satırı sildiği `update_log.detail` alanına JSON olarak yaz
 - Veri yalnızca akademik amaçla kullanılır.
 - Kullanılan kütüphaneler ve lisansları (İOG-Y-05): yfinance (Apache 2.0),
   pandas (BSD 3-Clause), NumPy (BSD 3-Clause).
+  
+## Otomatik günlük güncelleme
+
+`gunluk_guncelleme.ps1`, `update.py`'yi çalıştırır ve çıktısını `data/logs/guncelleme_<yıl-ay>.log`
+dosyasına ekler. Windows Görev Zamanlayıcı her iş günü 19:00'da çalıştırır (borsa 18:10'da kapanır,
+Yahoo verisi ~15–20 dk gecikmeli gelir). Bilgisayar o saatte kapalıysa açıldığında çalışır.
+
+Görevi kaydetmek (bir kez, proje kökünden):
+
+```powershell
+$betik = "$PWD\data_collection\gunluk_guncelleme.ps1"
+$eylem = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument "-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$betik`""
+$tetik = New-ScheduledTaskTrigger -Weekly -DaysOfWeek Monday, Tuesday, Wednesday, Thursday, Friday -At 19:00
+$ayar  = New-ScheduledTaskSettingsSet -StartWhenAvailable -ExecutionTimeLimit (New-TimeSpan -Hours 1)
+Register-ScheduledTask -TaskName 'Borsa Veri Guncelleme' -Action $eylem -Trigger $tetik -Settings $ayar
+```
+
+Durumu görmek: `Get-ScheduledTaskInfo -TaskName 'Borsa Veri Guncelleme'`
+(`LastTaskResult` 0 ise başarılı; 1 ise en az bir hisse hata verdi, ayrıntı log dosyasında).
+
+Yalnızca fiyatlar güncellenir. Haber ve duygu verisi `sentiment/update_sentiment.py` ile ayrı toplanır
+ve `merge_sources.py` ile birleştirilir; Drive'daki ortak kopya elle yüklenir.

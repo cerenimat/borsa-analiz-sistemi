@@ -92,7 +92,7 @@ def update_symbol(conn: sqlite3.Connection, symbol: str,
     return mode, inserted, existing
 
 
-def main() -> None:
+def main() -> int:
     conn = connect(DB_PATH)
     try:
         seed_stocks(conn)   # JSON'a yeni hisse eklendiyse stocks'a girsin
@@ -123,7 +123,8 @@ def main() -> None:
     if failed:
         print("Hatalı hisseler tekrar çalıştırmada yeniden denenir: "
               + " ".join(failed))
+    return 1 if failed else 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())
