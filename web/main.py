@@ -733,25 +733,10 @@ def ana_sayfa_hesapla():
     }
 
 
-def _salt_okunur_baglanti(db_yolu):
-    uri = (f"{Path(db_yolu).resolve().as_uri()}?mode=ro")
-    try:
-        conn = sqlite3.connect(uri, uri=True)
-    except sqlite3.Error:
-        conn = sqlite3.connect(db_yolu)
-    return conn
-
 
 @app.get("/isi-haritasi")
 def isi_haritasi():
-    from pathlib import Path
-
-    db_yolu = Path(__file__).resolve().parent.parent / "data" / "borsa.db"
-    conn = _salt_okunur_baglanti(db_yolu)
-    cur = conn.cursor()
-
-    try:
-        sorgu = """
+    sorgu = """
         WITH sirali AS (
             SELECT
                 symbol,
@@ -777,12 +762,10 @@ def isi_haritasi():
             ON g1.symbol = g2.symbol AND g2.rn = 2
         WHERE g1.rn = 1
         ORDER BY degisim DESC
-        """
-        satirlar = cur.execute(sorgu).fetchall()
-        hisseler = [dict(r) for r in satirlar]
-        return {"hisseler": hisseler}
-    finally:
-        conn.close()
+    """
+    with veritabani_baglantisi() as db:
+        satirlar = db.execute(sorgu).fetchall()
+    return {"hisseler": [dict(r) for r in satirlar]}
 
 
 # Ana sayfa verisi g?nde bir kez de?i?ir; dosya de?i?ince yenilenir.
