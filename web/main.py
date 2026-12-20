@@ -733,7 +733,41 @@ def ana_sayfa_hesapla():
     }
 
 
-# Ana sayfa verisi günde bir kez değişir: sonucu sakla, veritabanı dosyası değişince yeniden hesapla.
+@app.get("/isi-haritasi")
+def isi_haritasi():
+    sorgu = """
+        WITH sirali AS (
+            SELECT
+                symbol,
+                date,
+                close,
+                ROW_NUMBER() OVER (
+                    PARTITION BY symbol ORDER BY date DESC
+                ) AS rn
+            FROM prices
+        )
+        SELECT
+            g1.symbol AS sembol,
+            g1.date AS tarih,
+            g1.close AS fiyat,
+            g2.close AS onceki_fiyat,
+            CASE
+                WHEN g2.close IS NOT NULL AND g2.close != 0
+                THEN ROUND(((g1.close - g2.close) / g2.close) * 100, 2)
+                ELSE 0.0
+            END AS degisim
+        FROM sirali g1
+        LEFT JOIN sirali g2
+            ON g1.symbol = g2.symbol AND g2.rn = 2
+        WHERE g1.rn = 1
+        ORDER BY degisim DESC
+    """
+    with veritabani_baglantisi() as db:
+        satirlar = db.execute(sorgu).fetchall()
+    return {"hisseler": [dict(r) for r in satirlar]}
+
+
+# Ana sayfa verisi g?nde bir kez de?i?ir; dosya de?i?ince yenilenir.
 _ana_sayfa_onbellek = {"surum": None, "veri": None}
 
 
